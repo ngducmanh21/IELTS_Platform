@@ -1,0 +1,13 @@
+{
+  "name": "sieu-tri-nho-ielts-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Giao diện luyện IELTS bốn kỹ năng của Siêu Trí Nhớ English",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "check": "node --check public/app.js && node --check public/workspace.js && node --check scripts/build.mjs && node --check scripts/serve.mjs",
+    "build": "npm run check && node scripts/build.mjs"
+  }
+}
