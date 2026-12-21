@@ -54,10 +54,21 @@ vercel.json         Cấu hình triển khai
 
 ## Phạm vi hiện tại
 
-Đây là frontend với tám bài luyện mẫu; chưa có đăng nhập, dữ liệu máy chủ, thanh toán hay chấm Writing/Speaking bằng AI. Tiến độ/bài viết dùng localStorage; bản ghi âm dùng IndexedDB trên thiết bị. Từ điển dùng bộ từ Anh–Việt có sẵn và có thể tra định nghĩa tiếng Anh qua dictionaryapi.dev. Font tải từ Google Fonts.
+Đây là frontend với học liệu minh họa; chưa có đăng nhập, dữ liệu máy chủ, thanh toán hay chấm Writing/Speaking bằng AI. Tiến độ/bài viết dùng localStorage; bản ghi âm dùng IndexedDB trên thiết bị. Từ điển dùng bộ từ Anh–Việt có sẵn và có thể tra định nghĩa tiếng Anh qua dictionaryapi.dev. Font tải từ Google Fonts.
 
 Nội dung bài luyện được soạn cho bản mẫu; không bao gồm kho đề của YouPass. Audio mẫu được tổng hợp bằng eSpeak NG, có thể thay bằng bản thu âm học thuật khi tích hợp kho đề thật. Microphone cần quyền trình duyệt và HTTPS (hoặc localhost).
 
 ## Tiếp tục backend
 
 Giữ các luồng giao diện đã chốt, sau đó thay lưu trữ cục bộ bằng API cho tài khoản, kho đề, lượt làm bài, ghi chú, từ vựng và audio. Phần chấm AI cần API riêng cùng quy trình đánh giá chất lượng.
+
+## Bản giao diện đầy đủ với mock data
+
+Bản mở rộng có 18 bài lẻ minh họa, 4 bộ full đề và 1 Mock Test Academic; dashboard, bộ lọc nâng cao, kết quả/chấm chữa mẫu, lộ trình, lịch sử, flashcard, Dictation, Shadowing, hồ sơ và trợ giúp. Xem [bản đồ màn hình và phạm vi mock](docs/UI_ROUTES.md).
+
+Các module mới:
+
+- `public/mock-data.js`: học liệu và dữ liệu báo cáo minh họa.
+- `public/platform.js`: catalog, full test, kết quả, dashboard và các luồng luyện bổ sung.
+- `public/platform.css`: giao diện các màn hình mới và bố cục điện thoại.
+- `scripts/verify-data.mjs`: kiểm tra tính toàn vẹn dữ liệu và audio trước khi build.

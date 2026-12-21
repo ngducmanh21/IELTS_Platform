@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
-    "check": "node --check public/app.js && node --check public/workspace.js && node --check scripts/build.mjs && node --check scripts/serve.mjs",
+    "check": "node --check public/app.js && node --check public/workspace.js && node --check public/mock-data.js && node --check public/platform.js && node --check scripts/build.mjs && node --check scripts/serve.mjs && node scripts/verify-data.mjs",
     "build": "npm run check && node scripts/build.mjs"
   }
 }
