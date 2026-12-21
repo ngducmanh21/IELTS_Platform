@@ -44,3 +44,15 @@ This release uses mock data and local browser storage. No backend or AI grading 
 ## Validation
 
 `npm run build` checks JavaScript syntax and validates IDs, answer indices, all full-test part references, 40-question totals and audio asset availability. Browser checks cover full-test navigation/results, matching/multiple-answer scoring, Writing feedback tabs, Dictation comparison, flashcards, plan form and desktop/mobile layouts.
+
+## Additional state and interaction review
+
+- `/#ui-review`: human-readable screen and state navigator.
+- `/#auth/login`, `/#auth/register`, `/#auth/forgot`, `/#auth/verify`, `/#auth/reset`: demo account flow. Verification uses the openly displayed mock code `123456`.
+- `/#onboarding`: initial goal/time/date setup.
+- `/#remedial/reading-memory`: guided question review.
+- `/#dictation-summary`: sentence-by-sentence review for the last dictation session.
+- `/#preview/{state}`: loading, error, empty, offline, saving, saved, submitting, grading, grade-error, expired, mic-denied, audio-error, quota, success.
+- New sample question routes: reading-drag, reading-order, reading-summary, reading-ynng, reading-flow, reading-short, listening-form, listening-diagram.
+
+Reference confidence and remaining unverified YouPass variants are recorded in [REFERENCE_AUDIT.md](REFERENCE_AUDIT.md).

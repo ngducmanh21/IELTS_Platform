@@ -64,7 +64,7 @@ Giữ các luồng giao diện đã chốt, sau đó thay lưu trữ cục bộ 
 
 ## Bản giao diện đầy đủ với mock data
 
-Bản mở rộng có 18 bài lẻ minh họa, 4 bộ full đề và 1 Mock Test Academic; dashboard, bộ lọc nâng cao, kết quả/chấm chữa mẫu, lộ trình, lịch sử, flashcard, Dictation, Shadowing, hồ sơ và trợ giúp. Xem [bản đồ màn hình và phạm vi mock](docs/UI_ROUTES.md).
+Bản mở rộng có 26 bài lẻ minh họa, 4 bộ full đề và 1 Mock Test Academic; dashboard, bộ lọc nâng cao, kết quả/chấm chữa mẫu, lộ trình, lịch sử, flashcard, Dictation, Shadowing, hồ sơ và trợ giúp. Xem [bản đồ màn hình và phạm vi mock](docs/UI_ROUTES.md).
 
 Các module mới:
 
@@ -72,3 +72,7 @@ Các module mới:
 - `public/platform.js`: catalog, full test, kết quả, dashboard và các luồng luyện bổ sung.
 - `public/platform.css`: giao diện các màn hình mới và bố cục điện thoại.
 - `scripts/verify-data.mjs`: kiểm tra tính toàn vẹn dữ liệu và audio trước khi build.
+
+## Duyệt trạng thái và tương tác cuối
+
+Mở `/#ui-review` để đi qua các màn tài khoản mẫu, trạng thái lỗi/loading/hết giờ, bài đang làm dở, kiểm tra trước thi, kéo–thả/sắp xếp và các bước luyện nâng cao. Xem [đối chiếu nguồn và phần chưa xác nhận trên YouPass](docs/REFERENCE_AUDIT.md). Các luồng đăng nhập/chấm điểm đều là minh họa; không gửi mật khẩu hoặc bản ghi tới dịch vụ AI.
