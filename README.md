@@ -1,6 +1,6 @@
 # IELTS Platform — Siêu Trí Nhớ English
 
-Frontend luyện IELTS bốn kỹ năng để chốt giao diện trước khi phát triển backend. Bộ nhận diện dùng màu đỏ, xanh đậm và logo từ [Siêu Trí Nhớ English](https://sieutrinhoenglish.vn/). Bố cục phòng luyện tập tham khảo các luồng sử dụng YouPass.
+Frontend luyện IELTS bốn kỹ năng để chốt giao diện trước khi phát triển backend. Bộ nhận diện dùng màu đỏ, xanh đậm và logo từ [Siêu Trí Nhớ English](https://sieutrinhoenglish.vn/).
 
 ## Chạy trên máy
 
