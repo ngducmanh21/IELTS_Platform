@@ -42,3 +42,10 @@
 .school-form,#school-auth{display:grid;gap:16px;margin:18px 0}.school-form label,#school-auth label{display:grid;gap:7px;font-weight:600}.school-form textarea{height:auto;line-height:1.6}.school-form button{justify-self:start}#school-auth input{width:100%;border:1px solid #ccd7e4;border-radius:9px;padding:12px}#school-auth [role=alert]{color:#a2131a}#class-list .essay-text{white-space:pre-wrap;overflow-wrap:anywhere}
 
 .school-form label[hidden]{display:none}
+
+@media (max-width: 800px) {
+  .plan-layout .week-list { display: block; min-width: 0; max-height: none; }
+  .week-list h3, .week-list > a { display: block; }
+  .plan-weeks { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .plan-weeks > button { flex: 0 0 132px; margin: 0; }
+}

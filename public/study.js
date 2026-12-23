@@ -48,7 +48,7 @@ function renderPlan(){
   const tasks=slots.filter(x=>x.week===week)
   const done=x=>checks[x.date+'-'+x.id]??allHistory().some(r=>r.id===x.id&&r.at>=x.date&&r.at<plusDays(new Date(x.date),1))
   app.innerHTML=pageHeading('Practice Plan','Lộ trình chinh phục IELTS',`Band ${esc(p.current)} → ${esc(p.target)} · ${esc(p.minutes)} phút/buổi · Thi ngày ${new Date(p.exam+'T00:00:00').toLocaleDateString('vi-VN')}`,'<button class="button-primary" data-ui="plan-setup">Thiết lập lộ trình</button>')+
-  `<section class="section"><div class="container plan-layout"><aside class="panel week-list"><h3>${slots.filter(done).length}/${slots.length} buổi đã học</h3><a href="#exam-detail/mock-academic">Kiểm tra đầu vào</a>${[...new Set(slots.map(x=>x.week))].map(w=>`<button data-plan-week="${w}" class="${w===week?'active':''}">Tuần ${w}<small>${shortDate(slots.find(x=>x.week===w).date)}</small></button>`).join('')}</aside>
+  `<section class="section"><div class="container plan-layout"><aside class="panel week-list"><h3>${slots.filter(done).length}/${slots.length} buổi đã học</h3><a href="#exam-detail/mock-academic">Kiểm tra đầu vào</a><div class="plan-weeks">${[...new Set(slots.map(x=>x.week))].map(w=>`<button data-plan-week="${w}" class="${w===week?'active':''}">Tuần ${w}<small>${shortDate(slots.find(x=>x.week===w).date)}</small></button>`).join('')}</div></aside>
   <div><div class="panel-title"><h2>${tasks.length?`Tuần ${week} · ${tasks.filter(done).length}/${tasks.length} buổi`:'Hãy chọn ngày thi và ngày học mới'}</h2><a href="#insights">Theo dõi tiến bộ</a></div>
   ${tasks.map(x=>{
     const t=tests.find(t=>t.id===x.id),review=Math.max(0,p.minutes-t.minutes)
