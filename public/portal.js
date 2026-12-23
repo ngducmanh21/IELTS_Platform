@@ -2,7 +2,7 @@ function installPortal(){
   const bar=document.querySelector('.account-actions')
   const p=profile()
   const avatar=`<span class="portal-face">${esc(p.name.trim().slice(0,1).toUpperCase()||'B')}</span>`
-  bar.innerHTML=`<a class="portal-pro" href="#plan">PRO 🔥</a><button class="open-study-menu">Menu <i></i></button>
+  bar.innerHTML=`<button class="open-study-menu">Menu <i></i></button>
     <button data-ui="notifications" aria-label="Thông báo" class="portal-bell"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M11 3a1 1 0 0 1 2 0v1q6 1 6 8l2 5q0 1-1 1H4q-1 0-1-1l2-5q0-7 6-8zM9 19h6a3 3 0 0 1-6 0"/></svg></button>
     <button data-avatar aria-label="Tài khoản" aria-expanded="false">${avatar}</button>
     <aside class="portal-pop" hidden><div>${avatar}<div><strong>${esc(p.name)}</strong><small>${esc(p.email||school.user?.email||'Học viên trên thiết bị này')}</small></div></div>

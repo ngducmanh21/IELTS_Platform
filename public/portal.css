@@ -1,8 +1,8 @@
 .topbar,.site-header .main-nav,.site-header .menu-toggle{display:none!important}
 .site-header .header-inner{width:100%;max-width:none;padding:0 24px;height:80px}
 .site-header .account-actions{margin-left:auto;position:relative;display:flex;align-items:center;gap:16px}
-.site-header .open-study-menu,.portal-pro{display:flex;gap:10px;align-items:center;border:1px solid #e0e3eb;background:white;border-radius:32px;color:#182638;padding:8px 14px;font-size:15px;font-weight:600}
-.portal-pro{background:linear-gradient(110deg,#ffecdb,#eeeaff) padding-box,linear-gradient(110deg,orange,deeppink,#538bff) border-box;border:2px solid transparent;font-size:12px;padding:8px 11px}
+.site-header .open-study-menu{display:flex;gap:10px;align-items:center;border:1px solid #e0e3eb;background:white;border-radius:32px;color:#182638;padding:8px 14px;font-size:15px;font-weight:600}
+
 .open-study-menu i{width:18px;height:2px;background:#fa5289;box-shadow:3px -7px #608efa,-3px 7px #18b974}
 .portal-bell,[data-avatar],.portal button{border:none;background:transparent;padding:0;color:inherit}
 .portal-bell{color:#f59b05}
