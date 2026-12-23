@@ -51,6 +51,52 @@ function initializeMockTests(){
   for(const x of advanced){const {base,...rest}=x;tests.push({...structuredClone(base),...rest,source:'STN Academic',kind:'single',level:'B2–C1',minutes:20})}
   for(const [type,title] of [['line','Transport choices over time'],['pie','Household spending'],['table','Library visits by age'],['process','Recycling paper'],['map','A community centre layout']]){tests.push({...structuredClone(tests.find(t=>t.id==='writing-learning')),id:'writing-'+type,title:'Task 1 · '+title,chartType:type,prompt:({line:'The line graph shows changes in the use of public transport and private cars between 2020 and 2025. Summarise the main features and make comparisons where relevant.',pie:'The pie chart shows the proportion of household spending in four categories. Summarise the information and make comparisons where relevant.',table:'The table shows library visits by age group in 2020 and 2025. Summarise the main features and compare the figures.',process:'The diagram shows the stages in paper recycling. Summarise the process by describing the main stages.',map:'The plan shows the layout of a community centre. Describe the main features and locations.'})[type],source:'STN Academic',questionType:type,topic:'Community'})}
   tests.push({...structuredClone(tests.find(t=>t.id==='speaking-skill')),id:'speaking-part3',title:'Part 3 · Learning and society',part:3,prompts:['Why do people need to keep learning throughout life?','Should schools focus more on practical skills?','How has technology changed the way people learn?'],source:'STN Academic'});
-  for(const skill of ['Reading','Listening']){const count=skill==='Reading'?3:4;const partIds=[];for(let p=0;p<count;p++){const base=tests.filter(t=>t.skill===skill&&!t.hidden)[p%2];const size=skill==='Reading'?(p===2?14:13):10;const id='full-'+skill.toLowerCase()+'-'+(p+1);const questions=Array.from({length:size},(_,j)=>structuredClone(base.questions[j%base.questions.length]));tests.push({...structuredClone(base),id,title:`${skill} · ${skill==='Reading'?'Passage':'Section'} ${p+1}`,part:p+1,questions,hidden:true,source:'STN Mock Test',minutes:skill==='Reading'?20:8});partIds.push(id)}FULL_EXAMS.push({id:'full-'+skill.toLowerCase(),title:`IELTS Academic ${skill} · Full Test`,skill,partIds,questions:40,minutes:skill==='Reading'?60:30,source:'STN Mock Test',kind:'full'})}
-  FULL_EXAMS.push({id:'full-writing',title:'IELTS Academic Writing · Full Test',skill:'Writing',partIds:['writing-learning','writing-cities'],questions:2,minutes:60,source:'STN Mock Test',kind:'full'},{id:'full-speaking',title:'IELTS Speaking · Parts 1–2–3',skill:'Speaking',partIds:['speaking-hometown','speaking-skill','speaking-part3'],questions:3,minutes:15,source:'STN Mock Test',kind:'full'},{id:'mock-academic',title:'IELTS Academic · Mock Test 01',skill:'All',partIds:[...FULL_EXAMS.find(x=>x.id==='full-reading').partIds,...FULL_EXAMS.find(x=>x.id==='full-listening').partIds,'writing-learning','writing-cities','speaking-hometown','speaking-skill','speaking-part3'],questions:4,minutes:165,source:'STN Mock Test',kind:'mock'});
+  installOriginals();
+  tests.push(...youpassReceptive);
+  for(const [title,subtitle,prompt,modelEssay,modelSource] of youpassWriting){
+    tests.push({id:'youpass-writing-'+title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,''),skill:'Writing',part:2,task:2,minutes:40,level:'IELTS Academic',title,subtitle,prompt,modelEssay,modelSource,source:'YouPass',instructions:'Viết ít nhất 250 từ.'})
+  }
+  for(const {title,questions} of youpassSpeaking){
+    tests.push({id:'youpass-speaking-'+questions[0].url.split('/').pop(),skill:'Speaking',part:1,title,subtitle:'Speaking Part 1',level:'IELTS Academic',source:'YouPass',minutes:Math.max(3,questions.length),prompts:questions.map(q=>q.prompt),promptLinks:questions.map(q=>q.url)})
+  }
+  tests.push({
+    id:'youpass-writing-fire-escape',skill:'Writing',part:1,task:1,minutes:20,level:'IELTS Academic',title:'Fire exit plan in a college accommodation',subtitle:'Map',source:'YouPass',chart:true,chartType:'map',chartImage:'./assets/youpass-fire-escape.avif',
+    prompt:'The diagram shows the fire escape plan for a student accommodation in the second floor of a college. Summarise the information by selecting and reporting the main features, and make comparisons where appropriate.',
+    instructions:'Viết ít nhất 150 từ.',modelSource:'https://e-learning.youpass.vn/practice/writing-task-1/14076',
+    modelEssay:[
+      'The diagram illustrates the fire evacuation arrangements for a student residence on the second floor of a college.',
+      'Overall, the plan features seven bedrooms arranged around one central corridor and two staircases on the left and at the top of the building. In case of a fire, residents are divided between two evacuation routes, one via each staircase, and each route leads to its own meeting point outside.',
+      'Regarding the left side of the college accommodation, bedrooms 1 and 2 are adjacent to each other in the top-left corner and open onto the corridor, from where students are directed towards the staircase in the lower-left part of the building. In contrast, bedroom 3 occupies the lower-left section of the building, with its doorway located close to the same staircase, providing its occupants with relatively direct access to the exit. These stairs lead out to meeting point 1, which is situated just outside the accommodation.',
+      'As for the remaining part of the building, located along its right side are bedrooms 4 and 5. Their doors on the left-hand wall open onto the corridor, from where occupants make their way to the staircase at the top of the building. Similarly, students in bedrooms 6 and 7, which lie side by sidealong the bottom-right section, are expected to exit upwards into the central area, which also connects to the same staircase. Additionally, there is an arrow leading from the lift, situated in the upper-middle part of the corridor, to the top stairs, which suggests that anyone in it during an emergency is directed to leave the lift and evacuate via this exit. People who leave via this route then gather at the designated meeting point 2, lying just outside the top of the building.'
+    ].join('\n\n')
+  })
+  tests.push({
+  "id": "youpass-writing-cinema-trends",
+  "skill": "Writing",
+  "part": 1,
+  "task": 1,
+  "minutes": 20,
+  "level": "IELTS Academic",
+  "title": "Going to the cinema",
+  "subtitle": "Line graph",
+  "source": "YouPass",
+  "chart": true,
+  "chartType": "line",
+  "chartImage": "./assets/youpass-cinema-trends.avif",
+  "instructions": "Viết ít nhất 150 từ.",
+  "modelSource": "https://e-learning.youpass.vn/practice/writing-with-ai/3159/result?answerId=21744159&sample=true",
+  "prompt": "The graph shows the percentage of people visiting the cinema once a month or more between 1984 and 2003 (4 age groups). Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+  "modelEssay": "The line graph gives information about the proportion of people of different age groups going to the movies at least one time per month from 1984 to 2003.\n\nOverall, it is clear that the popularity of going to the cinema went up during the period shown among all four age brackets, with the 15-24 group doing so the most, while those above 35 years old had the least interest.\n\nLooking at younger individuals, in 1984, around 18% of those from 15 to 24 had the habit of visiting the cinema, far higher than the youngest group, 7-14, at 10%. An upward trend was recorded for the former group, with its figures rising to around 32% in 1992, before fluctuating and peaking at approximately 57% in 2003. A similar increasing tendency was seen in the 7-14 age bracket, as the numbers rose to 18% in 1992, continued climbing to reach 30% in 2003.\n\nRegarding the other groups, there were around 4% of 25-to-35-year-olds and 1% of people older than that going to the cinema at least once a month in 1984. The younger bracket's numbers increased significantly to a quarter (25%) in 2003, despite some fluctuations from 1996 to 2000, while those for the older group did so far less significantly, rising to only about 12% in 2003."
+})
+  const speakingMockParts = ['speaking-hometown','speaking-skill','speaking-part3'].map((source,index)=>{
+    const part=structuredClone(tests.find(t=>t.id===source))
+    part.sampleExt='wav'
+    part.id='mock-speaking-part-'+(index+1)
+    if(index===0)part.prompts.push('How do you usually travel around your town?', 'Where do you like to spend weekends?', 'What would you change about your neighbourhood?', 'What do you usually do in the morning?', 'Do you prefer studying alone?', 'Where do you concentrate best?', 'What do you enjoy reading?', 'How do you choose a book?', 'Do you ever recommend books to friends?')
+    if(index===1)part.prompts=part.prompts.slice(0,1)
+    if(index===2)part.prompts.push('What can communities do to help adults learn new skills?')
+    tests.push(part)
+    return part.id
+  })
+  FULL_EXAMS.push({id:'full-writing',title:'IELTS Academic Writing · Full Test',skill:'Writing',partIds:['writing-learning','writing-cities'],questions:2,minutes:60,source:'STN Mock Test',kind:'full'},{id:'full-speaking',title:'IELTS Speaking · Parts 1–2–3',skill:'Speaking',partIds:['speaking-hometown','speaking-skill','speaking-part3'],questions:3,minutes:15,source:'STN Mock Test',kind:'full'},{id:'mock-academic',title:'IELTS Academic · Mock Test 01',skill:'All',partIds:[...FULL_EXAMS.find(x=>x.id==='full-reading').partIds,...FULL_EXAMS.find(x=>x.id==='full-listening').partIds,'writing-learning','writing-cities',...speakingMockParts],questions:4,minutes:165,source:'STN Mock Test',kind:'mock'});
 }

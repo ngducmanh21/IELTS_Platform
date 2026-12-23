@@ -1,0 +1,44 @@
+.pro-link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.pro-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.pro-days b{font-size:12px;padding:6px}
+.pro-days button{position:relative;border:1px solid transparent;border-radius:10px;color:#172946;background:#f6f8fc;padding:10px 0}
+.pro-days .outside{color:#788697;background:white}
+.pro-days .studied:after{content:"";position:absolute;bottom:3px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#bd141c}
+.pro-days button:hover,.pro-days button[aria-pressed=true]{background:#fff1f1;border-color:#bd141c;color:#a20914}
+.pro-scroll{overflow:auto}
+.pro-scroll table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+.pro-scroll :is(th,td){padding:10px 6px;border-bottom:1px solid #e8edf3}
+.pro-scroll th{background:#f6f8fc}
+.pro-scroll .picked{background:#fff1f1}
+.dashboard-columns>*{min-width:0}
+.week-list{max-height:72vh;overflow:auto}
+.study-report{display:grid;gap:18px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.study-report audio,#retry select{max-width:100%}
+.study-report p,.coach-answer,.essay-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
+.study-report textarea,.platform-dialog textarea{width:100%;min-height:110px;margin:12px 0}
+#analysis-results summary{cursor:pointer}
+@media(max-width:800px){.study-report{grid-template-columns:1fr}.week-list{max-height:220px}.pro-days{gap:2px}.pro-days b{padding:3px}}
+
+.exam-group{padding:14px 16px;margin:18px 0;border-left:4px solid #bd141c;background:#f1f5fb;color:#172946;border-radius:0 10px 10px 0}
+.exam-group p{margin:6px 0 0;font-size:14px}
+.exam-map{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;justify-items:center;background:linear-gradient(90deg,transparent 48%,#fff 48% 52%,transparent 52%),#e4efe6;border:1px solid #bccdc0;padding:10px;gap:12px;margin:10px}
+.exam-map b{background:#172946;color:white;width:35px;line-height:35px;text-align:center;border-radius:8px}
+.exam-map b:nth-child(5){background:#136387;border-radius:50%}
+.exam-arrows{display:flex;gap:4px}
+.exam-arrows button{background:#172946;color:white;width:36px;height:36px;border:0;border-radius:7px;font-size:20px}
+.exam-arrows button:disabled{opacity:.35}
+.question-palette .current-question{outline:2px solid #172946;outline-offset:-2px}
+.question-palette .marked-question{box-shadow:inset 0 4px #e69519}
+.mode-preview{display:block;width:100%;height:86px;border:4px solid #172946;border-radius:7px;background:linear-gradient(90deg,transparent 49%,#cad5e4 49% 51%,transparent 51%),repeating-linear-gradient(#fff 0 7px,#dce5f0 7px 10px);border-top-width:13px;margin-bottom:10px}
+.mode-preview.learn{border-left:18px solid #bd141c}
+.mode-preview.timed{border-bottom:12px solid #bd141c}
+.exam-simulation .ws-header nav,.exam-simulation .ws-vocab-link,.exam-simulation .writing-reference h2,.exam-simulation .writing-reference h3,.exam-simulation .writing-reference>p,.exam-simulation .editor-top label,.exam-simulation .writing-journey,.exam-simulation #writing-builder-panel{display:none}
+.exam-simulation .question-pane,.exam-simulation .reading-pane{background:white}
+.exam-simulation .pane-divider{background:#dce3eb}
+@media(max-width:700px){.exam-arrows button{width:28px;height:30px}.ws-bottom:has(.exam-arrows){display:flex;gap:6px}.ws-bottom .question-palette{flex:1;min-width:0;overflow:auto}.ws-bottom:has(.exam-arrows) .part-label,.ws-bottom:has(.exam-arrows) #answer-count{display:none}.exam-group{padding:10px}}
+
+.source-progress{display:flex;align-items:center;gap:12px;font-size:13px;margin:14px 0;color:#354964}.source-progress progress{accent-color:#bd141c;height:10px;max-width:48%}.exam-simulation .dictionary-column,.exam-simulation .speaking-coach,.exam-simulation [data-ui="use-sample-recording"]{display:none}.exam-simulation .writing-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.exam-simulation .speaking-layout{grid-template-columns:1fr}@media(max-width:740px){.exam-simulation .writing-columns{grid-template-columns:1fr}}
+
+.school-form,#school-auth{display:grid;gap:16px;margin:18px 0}.school-form label,#school-auth label{display:grid;gap:7px;font-weight:600}.school-form textarea{height:auto;line-height:1.6}.school-form button{justify-self:start}#school-auth input{width:100%;border:1px solid #ccd7e4;border-radius:9px;padding:12px}#school-auth [role=alert]{color:#a2131a}#class-list .essay-text{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.school-form label[hidden]{display:none}

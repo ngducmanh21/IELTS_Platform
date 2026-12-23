@@ -1,3 +1,6 @@
+import { accounts } from './accounts.mjs';
+const schoolApi=accounts(process.env.IELTS_TEST_MEMORY==='1'?':memory:':undefined);
+import { coach } from './coach.mjs';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
@@ -6,10 +9,12 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 const port = Number(process.env.PORT || 3000);
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.wav':'audio/wav', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 
 createServer(async (req, res) => {
   try {
+    if (req.url.startsWith('/api/school/')) return await schoolApi(req,res,port);
+    if (req.url === '/api/coach') return await coach(req,res,port);
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     const file = resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));

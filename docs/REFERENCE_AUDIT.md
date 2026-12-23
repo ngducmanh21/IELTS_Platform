@@ -1,6 +1,16 @@
 # YouPass reference audit and implementation scope
 
-Last observed: 2026-12-21. This record distinguishes direct browser observations from mock designs. It is not a claim of exhaustive or pixel-identical replication.
+Last observed: 2026-12-22. This record distinguishes direct browser observations from mock designs. It is not a claim of exhaustive or pixel-identical replication.
+
+## Local account service
+
+The Node preview supports account sessions, versioned study sync and teacher reviews with optional recording snapshots. The public static build alone does not include these services. No bulk export was identified in the inspected catalogue.
+
+## 2026-12-22 update
+
+The Edge session exposed single Reading practice and exam choices, a timed Reading view with split panes, flags and numbered navigation, and Collect and Simulation catalogue progress. The skill filters included matching, gap fill, single/multiple answers, maps, diagrams, Writing mixed graphs and Speaking parts. No YouPass submission was made. Full catalogue contents, answer keys and recordings were not imported.
+
+The local bank contains original material and earlier illustrative exercises. Full Reading and Listening use 40 distinct prompts each, in three and four sections respectively. Each multiple-answer item is graded as one exact set. The short synthesized listening tracks and compact passages do not reproduce official test length or scoring. Full sets reuse individual lessons. The four-skill mock shares the Reading and Listening sets. Writing and Speaking AI require the optional local adapter described in the README.
 
 ## Direct observations
 
@@ -26,12 +36,16 @@ Last observed: 2026-12-21. This record distinguishes direct browser observations
 
 These areas have functional mock screens in this frontend. Their interaction designs should be reviewed as proposed implementations rather than verified replicas.
 
+## Interface verification
+
+The catalogue, two-mode picker, exam navigation, mobile reading/writing tabs, overview filters and post-submission evidence navigation were exercised on Edge. The evidence links target paragraphs or transcript sentences in the STN Originals reading and listening set. Other exercises link to the source text. This is not a claim of full equivalence to every YouPass screen.
+
 ## Added frontend states
 
-- Demo login, registration, email verification, recovery and reset; passwords are never stored or transmitted.
+- Local registration, login and classroom. Email verification and recovery are not enabled.
 - Draft resume/restart, save-and-exit confirmation, preflight audio check, answer overview, submission confirmation and expired-attempt handling.
 - Loading, error, empty, offline, saving, saved, submitting, grading, grading-failure, expiry, microphone-denied, audio-failure, quota and success previews.
 - Drag/drop with keyboard/select fallback, ordering, summary, form, diagram, flow-chart, yes/no/not-given and short-answer templates.
 - Writing planning/review stages, chart zoom, speaking transcript review, remedial question workflow, Dictation comprehension/summary, Shadowing comparison and vocabulary scheduling.
 
-Open `/#ui-review` to inspect the routes and states. Backend, real authentication and real grading remain out of scope for this frontend review.
+Open `/#ui-review` to inspect the routes and states. Teacher grades are available through the Node server. Automated grading is separate.

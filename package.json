@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
-    "check": "node --check public/app.js && node --check public/workspace.js && node --check public/mock-data.js && node --check public/platform.js && node --check public/completion-ui.js && node --check scripts/build.mjs && node --check scripts/serve.mjs && node scripts/verify-data.mjs",
+    "check": "node --check public/interface.js && node --check public/school.js && node --check scripts/accounts.mjs && node --check public/exams.js && node --check public/speaking-bank.js && node --check public/bank.js && node --check public/study.js && node --check public/app.js && node --check public/workspace.js && node --check public/mock-data.js && node --check public/platform.js && node --check public/completion-ui.js && node --check scripts/build.mjs && node --check scripts/coach.mjs && node --check scripts/serve.mjs && node scripts/verify-data.mjs && node scripts/verify-study.mjs && node scripts/verify-school.mjs",
     "build": "npm run check && node scripts/build.mjs"
   }
 }
