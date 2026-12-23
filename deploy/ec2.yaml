@@ -1,0 +1,79 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Dedicated IELTS API in Singapore
+Parameters:
+  Revision:
+    Type: String
+    AllowedPattern: '[a-f0-9]{40}'
+  ArmImage:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+Resources:
+  Network:
+    Type: AWS::EC2::VPC
+    Properties: {CidrBlock: 10.87.0.0/24, EnableDnsSupport: true, EnableDnsHostnames: true}
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+  Attachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref Network, InternetGatewayId: !Ref Gateway}
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Network, CidrBlock: 10.87.0.0/26}
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Network}
+  InternetRoute:
+    Type: AWS::EC2::Route
+    DependsOn: Attachment
+    Properties: {RouteTableId: !Ref Routes, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Gateway}
+  SubnetRoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {RouteTableId: !Ref Routes, SubnetId: !Ref PublicSubnet}
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTPS API and ACME challenge
+      VpcId: !Ref Network
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+  Address:
+    Type: AWS::EC2::EIP
+    DependsOn: Attachment
+    Properties: {Domain: vpc}
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: 'sts:AssumeRole'}
+      ManagedPolicyArns: ['arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore']
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: {Roles: [!Ref Role]}
+  Machine:
+    Type: AWS::EC2::Instance
+    DependsOn: [SubnetRoutes, InternetRoute]
+    Properties:
+      ImageId: !Ref ArmImage
+      InstanceType: t4g.micro
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref Firewall]
+      IamInstanceProfile: !Ref Profile
+      Tags: [{Key: Name, Value: ielts-platform-api}]
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 20, VolumeType: gp3, Encrypted: true, DeleteOnTermination: false}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -eu
+          curl --retry 20 --retry-all-errors -fsSL https://raw.githubusercontent.com/ngducmanh21/IELTS_Platform/${Revision}/deploy/bootstrap.sh -o /root/ielts-bootstrap.sh
+          bash /root/ielts-bootstrap.sh "${Address}" "${Revision}"
+  Association:
+    Type: AWS::EC2::EIPAssociation
+    Properties: {AllocationId: !GetAtt Address.AllocationId, InstanceId: !Ref Machine}
+Outputs:
+  Address: {Value: !Ref Address}
+  Instance: {Value: !Ref Machine}
