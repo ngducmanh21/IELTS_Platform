@@ -3122,12 +3122,13 @@ const youpassTaskOne = [
   {
     "id": "youpass-writing-task1-5908",
     "title": "Life cycle of Salmon",
-    "prompt": "The diagrams show the life cycle of a species of large fish called the salmon. Summarize the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words. You should spend about 20 minutes on this",
+    "prompt": "The diagrams show the life cycle of a species of large fish called the salmon. Summarize the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words. You should spend about 20 minutes on this task.",
     "chartImage": "./assets/youpass-task-one/5908.jpg",
     "chartType": "process",
     "questionType": "Process",
-    "modelEssay": "",
-    "modelSource": "https://youpass.vn/practice/writing-task-1/5908"
+    "modelEssay": "The diagrams illustrate the various stages in the life cycle of the salmon, a large species of fish that undergoes significant transformations throughout its development.\n\nOverall, the life cycle of a salmon consists of three distinct developmental stages, beginning with eggs laid in the upper river and concluding when the fully grown fish returns to its original freshwater habitat to reproduce. The entire process takes approximately 10 years and involves an extensive migration across three different aquatic environments, from slow-moving river waters to the open ocean and back again.\n\nIn the initial stage, salmon eggs are deposited in the upper reaches of a river, where the water flows slowly and the environment is characterized by reeds and small stones. These eggs require around 5 to 6 months to hatch into fry, which are small fish measuring between 3 and 8 centimeters in length. After this incubation period, the young fish continue to grow and develop into smolt, measuring 12 to 15 centimeters. At this point, they migrate downstream to the lower river where the current is faster. Overall, this stage lasts approximately four years.\n\nFollowing this developmental period, the smolt continue their journey to the open sea, where they remain for about five years while maturing into adult salmon. During this extended oceanic phase, they grow up to 70 to 76 centimeters in length—nearly ten times their initial size as fry. Once fully grown, the adult salmon undertake a journey back upstream to the upper river where they originally hatched, returning to spawn and lay their own eggs among the reeds and stones, thereby completing the cycle and ensuring the continuation of the species for future generations.",
+    "modelSource": "https://youpass.vn/practice/writing-task-1/5908",
+    "essaySource": "https://youpass.vn/practice/writing-task-1/5942"
   },
   {
     "id": "youpass-writing-task1-5909",
@@ -3162,7 +3163,7 @@ const youpassTaskOne = [
   {
     "id": "youpass-writing-task1-5942",
     "title": "Life cycle of Salmon",
-    "prompt": "The diagrams show the life cycle of a species of large fish called the salmon. Summarize the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words. You should spend about 20 minutes on this",
+    "prompt": "The diagrams show the life cycle of a species of large fish called the salmon. Summarize the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words. You should spend about 20 minutes on this task.",
     "chartImage": "./assets/youpass-task-one/5942.jpg",
     "chartType": "process",
     "questionType": "Process",

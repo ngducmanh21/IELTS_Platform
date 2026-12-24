@@ -15,7 +15,7 @@ const state = vm.runInNewContext(bank+'\n'+exams+'\n'+workspace + '\n' + base + 
 const privateKeys=JSON.parse(await readFile(new URL('../scripts/exam-keys.json',root),'utf8'));
 for(const t of state.tests.filter(t=>t.serverGraded))t.questions.forEach((q,i)=>{assert.equal(q.answer,undefined);Object.assign(q,privateKeys[t.id][i])});
 const writingModels = state.tests.filter(t => t.skill === 'Writing' && t.source === 'YouPass' && t.modelEssay);
-assert.deepEqual([1, 2].map(task => writingModels.filter(t => t.task === task).length), [409, 513]);
+assert.deepEqual([1, 2].map(task => writingModels.filter(t => t.task === task).length), [410, 513]);
 assert.equal(new Set(writingModels.map(t => t.modelSource)).size, writingModels.length);
 const taskOne = state.tests.filter(t => t.source === 'YouPass' && t.task === 1);
 assert.equal(taskOne.length, 412);
