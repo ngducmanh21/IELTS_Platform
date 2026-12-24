@@ -14,6 +14,13 @@ const exams = await readFile(new URL('exams.js',root),'utf8');
 const state = vm.runInNewContext(bank+'\n'+exams+'\n'+workspace + '\n' + base + '\n' + data + '\n' + completion + '\nenrichPracticeData();initializeMockTests();addQuestionTemplates();({tests,FULL_EXAMS,UI_MOCK});', {document:{addEventListener(){}},structuredClone});
 const privateKeys=JSON.parse(await readFile(new URL('../scripts/exam-keys.json',root),'utf8'));
 for(const t of state.tests.filter(t=>t.serverGraded))t.questions.forEach((q,i)=>{assert.equal(q.answer,undefined);Object.assign(q,privateKeys[t.id][i])});
+const writingModels = state.tests.filter(t => t.skill === 'Writing' && t.source === 'YouPass');
+assert.deepEqual([1, 2].map(task => writingModels.filter(t => t.task === task).length), [2, 513]);
+assert.equal(new Set(writingModels.map(t => t.modelSource)).size, writingModels.length);
+for (const t of writingModels) {
+  assert.ok(t.prompt.trim() && t.modelEssay.split(/\n\s*\n/).length >= 3, 'Missing model for '+t.id);
+  assert.ok(!/\$[\da-f]+\b/.test(t.modelEssay) && new URL(t.modelSource).hostname === 'youpass.vn', 'Invalid model source for '+t.id);
+}
 const ids = state.tests.map(t => t.id);
 assert.equal(new Set(ids).size, ids.length, 'Test IDs must be unique');
 assert.equal(new Set(state.FULL_EXAMS.map(ex=>ex.id)).size,state.FULL_EXAMS.length);
