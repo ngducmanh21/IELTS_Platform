@@ -127,7 +127,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('button,a,[data-
 
  case'toggle-password':{const input=el.parentElement.querySelector('input');input.type=input.type==='password'?'text':'password';el.textContent=input.type==='password'?'Hiện':'Ẩn';break}
  case'resend-demo':toast('Mã minh họa: 123456. Không gửi email thật.');break;
- case'finish-onboarding':studyStore.setItem('stn_profile',JSON.stringify({...profile(),target:completion.target||profile().target,minutes:completion.minutes||profile().minutes,exam:completion.exam||profile().exam}));location.hash='#plan';break;
+ case'finish-onboarding':studyStore.setItem('stn_profile',JSON.stringify({...profile(),hasExam:true,hasTarget:true,target:completion.target||profile().target,minutes:completion.minutes||profile().minutes,exam:completion.exam||profile().exam}));location.hash='#plan';break;
  case'retry-state':location.hash='#preview/loading';break;
  case'finish-state':location.hash='#preview/success';break;
  case'demo-quota-reset':location.hash='#review/writing-learning';break;

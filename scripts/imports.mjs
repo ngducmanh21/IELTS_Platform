@@ -20,6 +20,14 @@ export function importService(db){
     if(raw.skill==='Vocabulary'){
       if(!str(raw.title,150)||!Array.isArray(raw.words)||!raw.words.length||raw.words.length>500||raw.words.some(w=>!str(w?.word,150)||!str(w.meaning)))return fail(400,'Bộ từ cần tên, từ và nghĩa.')
       item={id,skill:raw.skill,title:raw.title,words:raw.words.map(w=>({word:w.word,meaning:w.meaning,example:String(w.example||'').slice(0,1500)}))}
+    }else if(raw.skill==='Writing'||raw.skill==='Speaking'){
+      const writing=raw.skill==='Writing',part=Number(raw.part)
+      if(!str(raw.title,150)||!Number.isInteger(part)||part<1||part>(writing?2:3))return fail(400,'Kiểm tra tên đề và phần thi.')
+      if(writing&&!str(raw.prompt,8000))return fail(400,'Thiếu đề Writing.')
+      if(!writing&&(!Array.isArray(raw.prompts)||!raw.prompts.length||raw.prompts.length>40||raw.prompts.some(q=>!str(q))))return fail(400,'Thiếu câu hỏi Speaking.')
+      item={id,skill:raw.skill,title:raw.title,part,level:'IELTS Academic',source:'Trung tâm',kind:'single',subtitle:'Đề của trung tâm',minutes:writing?(part===1?20:40):5,questionType:writing?'Task '+part:'Speaking Part '+part}
+      if(writing)Object.assign(item,{task:part,prompt:raw.prompt,modelEssay:String(raw.modelEssay||'').slice(0,30000)})
+      else Object.assign(item,{prompts:raw.prompts,prompt:raw.prompts[0],topic:raw.title})
     }else{
       if(!['Reading','Listening'].includes(raw.skill)||!str(raw.title,150)||!Array.isArray(raw.questions)||!raw.questions.length||raw.questions.length>100)return fail(400,'Cần kỹ năng, tên đề và danh sách câu hỏi.')
       if(raw.skill==='Reading'&&!str(raw.passage,40000))return fail(400,'Thiếu bài đọc.')

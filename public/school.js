@@ -198,7 +198,7 @@ function importPanel(host){
   host.insertAdjacentHTML('beforeend',`<details class="criterion-card"><summary>Nhập đề hoặc bộ từ vựng</summary>
   <p>Nhập mỗi đề dưới dạng JSON. Với Listening, chọn thêm tệp âm thanh. Số thứ tự đáp án trắc nghiệm bắt đầu từ 0.</p>
   <pre style="white-space:pre-wrap">${esc(JSON.stringify({skill:'Reading',title:'Tên đề',passage:'Bài đọc',questions:[{type:'gap',q:'Câu hỏi',answer:'Đáp án',why:'Giải thích'}]},null,2))}</pre>
-  <p>Bộ từ dùng skill “Vocabulary”, title và danh sách words gồm word, meaning, example.</p>
+  <p>Writing dùng part (1–2) và prompt. Speaking dùng part (1–3) và danh sách prompts. Bộ từ dùng skill “Vocabulary”, title và danh sách words gồm word, meaning, example.</p>
   <form data-operation="import-material" class="school-form"><label>Tệp JSON<input type="file" name="file" accept=".json" required></label><label>Audio Listening<input type="file" name="audioFile" accept="audio/mpeg,audio/wav,audio/mp4,audio/ogg"></label><button class="button-primary">Nhập học liệu</button></form></details>`)
 }
 async function importForm(form){

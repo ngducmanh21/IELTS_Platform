@@ -134,7 +134,7 @@ function refineRoom(){
     root.querySelector('.ws-title').textContent=t.skill+' · '+t.title
     if(t.questions){
       const offset=ctx?numberOffset(ctx.ex.partIds,ctx.state.index):0
-      const start=offset+1,end=offset+t.questions.length
+      const start=offset+1,end=offset+(ctx?questionSlots(t.questions):t.questions.length)
       const instruction=t.skill==='Reading'?'Read the text and answer':'Listen and answer'
       root.querySelector('.ws-body').insertAdjacentHTML('beforebegin',`<div class="exam-notice"><b>Part ${t.part}</b> ${instruction} questions ${start}–${end}.</div>`)
     }
