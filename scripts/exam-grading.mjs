@@ -1,7 +1,15 @@
-import keys from './exam-keys.json' with {type:'json'}
+import { readFileSync } from 'node:fs'
+
+const file = process.env.IELTS_EXAM_KEYS_PATH || '/var/lib/ielts/private/exam-keys.json'
+let keys
+function loadKeys(){
+  if(!keys)keys=JSON.parse(readFileSync(file,'utf8'))
+  return keys
+}
 
 export function grade(id,answers){
-  const questions=Object.hasOwn(keys,id)?keys[id]:null
+  const bank=loadKeys()
+  const questions=Object.hasOwn(bank,id)?bank[id]:null
   if(!questions||!answers||typeof answers!=='object'||Array.isArray(answers))return null
   const normalize=value=>String(value).trim().toLowerCase().replace(/[.,!?]+$/,'')
   let score=0,total=0

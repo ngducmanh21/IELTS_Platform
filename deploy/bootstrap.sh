@@ -11,7 +11,7 @@ ln -s /var/lib/ielts /opt/ielts/.data
 for file in serve accounts coach classes imports bedrock exam-grading; do
   curl --retry 5 -fsSL "https://raw.githubusercontent.com/ngducmanh21/IELTS_Platform/$revision/scripts/$file.mjs" -o "/opt/ielts/scripts/$file.mjs"
 done
-curl --retry 5 -fsSL "https://raw.githubusercontent.com/ngducmanh21/IELTS_Platform/$revision/scripts/exam-keys.json" -o /opt/ielts/scripts/exam-keys.json
+install -d -m 700 -o ielts -g ielts /var/lib/ielts/private
 node_bin=$(command -v node-22 || command -v node)
 cat >/etc/systemd/system/ielts.service <<EOF
 [Unit]

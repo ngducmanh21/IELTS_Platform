@@ -12,8 +12,6 @@ const data = receptive + '\n' + speaking + '\n' + youpass + '\n' + await readFil
 const bank = await readFile(new URL('bank.js',root),'utf8')+'\n'+await readFile(new URL('speaking-bank.js',root),'utf8');
 const exams = await readFile(new URL('exams.js',root),'utf8');
 const state = vm.runInNewContext(bank+'\n'+exams+'\n'+workspace + '\n' + base + '\n' + data + '\n' + completion + '\nenrichPracticeData();initializeMockTests();addQuestionTemplates();({tests,FULL_EXAMS,UI_MOCK});', {document:{addEventListener(){}},structuredClone});
-const privateKeys=JSON.parse(await readFile(new URL('../scripts/exam-keys.json',root),'utf8'));
-for(const t of state.tests.filter(t=>t.serverGraded))t.questions.forEach((q,i)=>{assert.equal(q.answer,undefined);Object.assign(q,privateKeys[t.id][i])});
 const writingModels = state.tests.filter(t => t.skill === 'Writing' && t.source === 'YouPass' && t.modelEssay);
 assert.deepEqual([1, 2].map(task => writingModels.filter(t => t.task === task).length), [410, 513]);
 assert.equal(new Set(writingModels.map(t => t.modelSource)).size, writingModels.length);
@@ -30,9 +28,13 @@ assert.equal(new Set(state.FULL_EXAMS.map(ex=>ex.id)).size,state.FULL_EXAMS.leng
 for (const test of state.tests) {
   if(test.formats){
     assert.deepEqual([...new Set(test.questions.map(q=>q.format))],[...test.formats]);
-    assert.ok(test.questions.every(q=>q.why?.trim()&&q.q?.trim()));
+    assert.ok(test.questions.every(q=>q.q?.trim()&&(test.serverGraded||q.why?.trim())));
   }
   for (const q of test.questions || []) {
+    if(test.serverGraded){
+      for(const field of ['answer','accept','why'])assert.ok(!(field in q), 'Private feedback in '+test.id)
+      continue
+    }
     if (q.type === 'gap') assert.ok(String(q.answer).trim());
     else for (const i of Array.isArray(q.answer) ? q.answer : [q.answer]) assert.ok(q.options[i] !== undefined, `Invalid answer: ${test.id}`);
   }
