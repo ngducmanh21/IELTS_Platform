@@ -43,6 +43,10 @@ function schedule(p){
   return saved.slots
 }
 function renderPlan(){
+  if(!studyStore.getItem('stn_profile') || profile().hasExam===false){
+    app.innerHTML=pageHeading('Practice Plan','Lộ trình học của bạn','Chọn mục tiêu, ngày thi và ngày học để tạo lịch.', '<button class="button-primary" data-ui="plan-setup">Thiết lập lộ trình</button>')
+    return
+  }
   const p=profile(), slots=schedule(p),checks=storageRead('stn_plan_checks',{})
   const week=ui.planWeek||slots.find(x=>x.date>=plusDays(new Date(),0))?.week||slots.at(-1)?.week
   const tasks=slots.filter(x=>x.week===week)
@@ -71,7 +75,7 @@ function renderRemedial(id){
     const i=list[pos],q=t.questions[i]
     const back=`#review/${id}${r?'/'+r.at:''}`
     app.innerHTML=pageHeading('Luyện lại câu sai',t.title,`Đã sửa ${pos}/${list.length} câu`,`<a class="button-secondary" href="${back}">Về báo cáo</a>`)+
-    `<section class="section"><div class="container remedial-layout"><article class="panel"><h2>${t.skill==='Reading'?'Bài đọc':'Bài nghe'}</h2>${t.audioFile?`<audio controls src="${audioPath(t)}"></audio>`:''}<details ${t.passage?'open':''}><summary>Nội dung</summary>${writing&&t.chart?chartForTest(t):''}<p class="essay-text">${esc(t.passage||t.audio)}</p></details></article><aside class="panel" id="retry">
+    `<section class="section"><div class="container remedial-layout"><article class="panel"><h2>${t.skill==='Reading'?'Bài đọc':'Bài nghe'}</h2>${t.audioFile?`<audio controls src="${audioPath(t)}"></audio>`:''}<details ${t.passage?'open':''}><summary>Nội dung</summary><p class="essay-text">${esc(t.passage||t.audio)}</p></details></article><aside class="panel" id="retry">
     ${q?`<h2>Câu ${i+1} · ${esc(q.q)}</h2><p>${t.skill==='Reading'?'Xác định từ khóa, tìm câu diễn đạt cùng ý rồi kiểm tra từ phủ định.':'Dự đoán loại thông tin cần nghe. Chú ý chi tiết người nói sửa lại sau đó.'}</p>
     <form>${q.type==='gap'?'<input class="field-control" name="value" required>':q.type==='order'?q.answer.map((_,n)=>`<label>Vị trí ${n+1}<select class="field-control" name="value" required><option value="">Chọn</option>${q.options.map((o,j)=>`<option value="${j}">${esc(o)}</option>`).join('')}</select></label>`).join(''):q.options.map((o,j)=>`<p><label><input type="${q.type==='multi'?'checkbox':'radio'}" name="value" value="${j}"> ${esc(o)}</label></p>`).join('')}
     <button class="button-primary">Kiểm tra</button><p role="status"></p></form><details><summary>Xem giải thích</summary>${esc(q.why)} · ${esc(answerLabel(q,q.answer))}</details>`:'<h2>Không còn câu sai cần sửa</h2><a href="#practice">Chọn đề tiếp theo</a>'}</aside></div></section>`
@@ -103,8 +107,8 @@ function renderInsights(){
 }
 function renderLibrary(){
   const words=location.hash==='#words'
-  const items=words?vocabularyItems():['writing-table','writing-cities'].map(id=>tests.find(t=>t.id===id))
-  app.innerHTML=pageHeading('Tự học',words?'Sổ từ rút gọn':'Bài mẫu Writing',words?'Chọn từ để xem nghĩa và ví dụ.':'Bài tham khảo theo đề trong kho, chưa được chấm band.',`<a class="button-primary" href="${words?'#vocabulary':'#practice/Writing'}">${words?'Sổ đầy đủ':'Luyện Writing'}</a>`)+`<section class="section"><div class="container panel"><input type="search" class="field-control" placeholder="Tìm kiếm…" aria-label="Tìm kiếm">${items.map(x=>`<details class="criterion-card"><summary>${esc(words?x.word:x.title)}${x.sample?' · mẫu':''}</summary>${words?`<p>${esc(x.meaning)}</p><p>${esc(x.example)}</p><button class="text-button" data-listen="${esc(x.word)}">Nghe phát âm</button>`:`<p>${esc(x.prompt)}</p><p class="essay-text">${esc(x.id==='writing-table'?UI_MOCK.sampleEssay:sampleEssayFor(x))}</p><a class="button-secondary" href="#test/${x.id}">Tự viết</a>`}</details>`).join('')}</div></section>`
+  const items=words?vocabularyItems():tests.filter(t=>t.skill==='Writing' && (t.modelEssay || ['writing-table','writing-cities'].includes(t.id)))
+  app.innerHTML=pageHeading('Tự học',words?'Sổ từ rút gọn':'Bài mẫu Writing',words?'Chọn từ để xem nghĩa và ví dụ.':'Bài tham khảo theo đề trong kho, chưa được chấm band.',`<a class="button-primary" href="${words?'#vocabulary':'#practice/Writing'}">${words?'Sổ đầy đủ':'Luyện Writing'}</a>`)+`<section class="section"><div class="container panel"><input type="search" class="field-control" placeholder="Tìm kiếm…" aria-label="Tìm kiếm">${items.map(x=>`<details class="criterion-card"><summary>${esc(words?x.word:x.title)}${x.sample?' · mẫu':''}</summary>${words?`<p>${esc(x.meaning)}</p><p>${esc(x.example)}</p><button class="text-button" data-listen="${esc(x.word)}">Nghe phát âm</button>`:`<p>${esc(x.prompt)}</p><p class="essay-text">${esc(x.modelEssay || (x.id==='writing-table'?UI_MOCK.sampleEssay:sampleEssayFor(x)))}</p><a class="button-secondary" href="#test/${x.id}">Tự viết</a>`}</details>`).join('')}</div></section>`
   app.querySelector('input').oninput=e=>app.querySelectorAll('details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
 }
 

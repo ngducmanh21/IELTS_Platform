@@ -72,7 +72,7 @@ function renderCatalog(){
     <input type="search" class="field-control" id="catalog-search" value="${esc(ui.query)}" placeholder="Tìm tên bài, chủ đề, dạng câu…" aria-label="Tìm đề"></div>
     <div class="bank-progress"><b>${matches.length} bài phù hợp</b>${catalogProgress(filtered,done)}</div>
     ${grouped?groupedBank(matches,done):`<div class="bank-grid">${visible.map(t=>bankCard(t,done)).join('')||'<div class="empty-state"><b>Chưa có bài phù hợp</b><p>Thử đổi kỹ năng hoặc bộ lọc.</p><button data-ui="reset-filters" class="button-secondary">Xóa bộ lọc</button></div>'}</div>`}
-    ${pages>1?`<nav class="pagination-controls" aria-label="Phân trang">${Array.from({length:pages},(_,i)=>`<button data-catalog-page="${i+1}" class="${ui.page===i+1?'active':''}">${i+1}</button>`).join('')}</nav>`:''}</div></div></section>`
+    ${pages>1?`<nav class="pagination-controls" aria-label="Phân trang">${[...new Set([1,ui.page-1,ui.page,ui.page+1,pages])].filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b).map((n,i,list)=>`${i&&n-list[i-1]>1?"<span>…</span>":""}<button data-catalog-page="${n}" ${ui.page===n?'aria-current="page" class="active"':''}>${n}</button>`).join('')}</nav>`:''}</div></div></section>`
   app.querySelectorAll('.expand-source').forEach(b=>{
     const label=b.textContent
     b.onclick=()=>{

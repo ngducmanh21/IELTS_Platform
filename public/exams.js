@@ -133,6 +133,12 @@ function resultsByFormat(rows){
   }
   return groups
 }
+function estimatedAcademicBand(skill, correct, total){
+  if(total!==40 || !['Reading','Listening'].includes(skill))return ''
+  const thresholds=skill==='Reading'?[39,37,35,33,30,27,23,19,15,13,10,8,6,4,2,1]:[39,37,35,32,30,26,23,18,16,13,11,8,6,4,2,1]
+  const index=thresholds.findIndex(min=>correct>=min)
+  return 'Band ước tính '+(index<0?0:9-index/2).toFixed(1)
+}
 function examSummary(state){
   const results=Object.values(state.results)
   if(!results.length)return ''
@@ -141,7 +147,7 @@ function examSummary(state){
     if(!parts.length)return ''
     const total=parts.reduce((n,r)=>n+(r.total||0),0),correct=parts.reduce((n,r)=>n+(r.score||0),0)
     const recordings=skill==='Speaking'&&parts.every(r=>r.clipKeys)?parts.reduce((n,r)=>n+Object.values(r.clipKeys).filter(Boolean).length,0):null
-    return `<div><span>${skill}</span><b>${total?correct+'/'+total:parts.length+' phần'}</b><small>${total?'Chính xác '+accuracy(parts):recordings===null?'Đã lưu bài':recordings+' bản ghi đã lưu'}</small></div>`
+    return `<div><span>${skill}</span><b>${total?correct+'/'+total:parts.length+' phần'}</b><small>${total?(estimatedAcademicBand(skill,correct,total)||'Chính xác '+accuracy(parts)):recordings===null?'Đã lưu bài':recordings+' bản ghi đã lưu'}</small></div>`
   }).join('')}</div></div>`
 }
 // Validate before the shared change handler persists the selection.
