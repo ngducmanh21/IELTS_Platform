@@ -13,6 +13,13 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 
 createServer(async (req, res) => {
   try {
+    if(req.url==='/api/exam-grade'&&req.method==='POST'){
+      const chunks=[];let size=0
+      for await(const chunk of req){size+=chunk.length;if(size>65536){res.writeHead(413);res.end();return}chunks.push(chunk)}
+      const {grade}=await import('../api/exam-grade.js')
+      const data=JSON.parse(Buffer.concat(chunks).toString()),result=grade(data.id,data.answers)
+      res.writeHead(result?200:400,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(result));return
+    }
     if (req.url.startsWith('/api/school/')) return await schoolApi(req,res,port);
     if (req.url === '/api/coach') return await coach(req,res,port);
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }

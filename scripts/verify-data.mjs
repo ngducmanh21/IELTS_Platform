@@ -12,6 +12,8 @@ const data = receptive + '\n' + speaking + '\n' + youpass + '\n' + await readFil
 const bank = await readFile(new URL('bank.js',root),'utf8')+'\n'+await readFile(new URL('speaking-bank.js',root),'utf8');
 const exams = await readFile(new URL('exams.js',root),'utf8');
 const state = vm.runInNewContext(bank+'\n'+exams+'\n'+workspace + '\n' + base + '\n' + data + '\n' + completion + '\nenrichPracticeData();initializeMockTests();addQuestionTemplates();({tests,FULL_EXAMS,UI_MOCK});', {document:{addEventListener(){}},structuredClone});
+const privateKeys=JSON.parse(await readFile(new URL('../scripts/exam-keys.json',root),'utf8'));
+for(const t of state.tests.filter(t=>t.serverGraded))t.questions.forEach((q,i)=>{assert.equal(q.answer,undefined);Object.assign(q,privateKeys[t.id][i])});
 const ids = state.tests.map(t => t.id);
 assert.equal(new Set(ids).size, ids.length, 'Test IDs must be unique');
 assert.equal(new Set(state.FULL_EXAMS.map(ex=>ex.id)).size,state.FULL_EXAMS.length);

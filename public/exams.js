@@ -20,7 +20,7 @@ function installOriginals(){
   addProductiveTests()
 }
 function formatsOf(test){return test.formats||[test.questionType]}
-function audioPath(t){return `./assets/audio/${t.audioFile||t.id}.${t.audioExt||'mp3'}`}
+function audioPath(t){if(t.id.startsWith("import-"))return "";return `./assets/audio/${t.audioFile||t.id}.${t.audioExt||'mp3'}`}
 function numberOffset(ids,index){
   const skill=tests.find(t=>t.id===ids[index]).skill
   return ids.slice(0,index).reduce((n,id)=>n+(tests.find(t=>t.id===id&&t.skill===skill)?.questions?.length||0),0)
@@ -76,11 +76,18 @@ function wireExamNavigation(){
   mark(0)
 }
 function fullDraftKey(exam,id){return 'stn_draft_'+exam+'__'+id}
+function examPoints(question,value){
+  if(question.answer===undefined)return 0
+  if(question.type!=='multi')return Number(answerCorrect(question,value))
+  if(!Array.isArray(value)||value.length>question.answer.length)return 0
+  const selected=new Set(value.filter(v=>v!==null&&v!=='').map(Number))
+  return question.answer.filter(index=>selected.has(index)).length
+}
 function fullAttempt(ex,id,at=Date.now()){
   const t=tests.find(x=>x.id===id),draft=readDraft(id),answers=draft.answers||{}
   return {id,clipKeys:t.skill==="Speaking"?draft.clipKeys||{}:undefined,transcripts:draft.transcripts,flags:draft.flags||[],examId:ex.id,title:t.title,skill:t.skill,answers,essay:draft.essay||'',notes:draft.notes||'',
-    score:t.questions?t.questions.filter((q,j)=>answerCorrect(q,answers[j])).length:null,
-    total:t.questions?.length||null,elapsed:draft.elapsed||0,at}
+    score:t.serverGraded?null:t.questions?t.questions.reduce((sum,q,j)=>sum+examPoints(q,answers[j]),0):null,
+    total:t.questions?.reduce((sum,q)=>sum+(q.type==="multi"?(q.requiredChoices||q.answer.length):1),0)||null,elapsed:draft.elapsed||0,at}
 }
 
 function mixedChart(){
@@ -155,10 +162,19 @@ document.addEventListener('change', event => {
   const input = event.target.closest('input[data-multi-answer]')
   if (!input?.checked || !currentTest) return
   const index = Number(input.dataset.multiAnswer)
-  const answer = currentTest.questions?.[index]?.answer
+  const slots=currentTest.questions?.[index]?.requiredChoices
+  const answer = slots?Array(slots):currentTest.questions?.[index]?.answer
   if (!Array.isArray(answer)) return
   const selected = app.querySelectorAll(`input[data-multi-answer="${index}"]:checked`)
   if (selected.length <= answer.length) return
   input.checked = false
   toast(`Câu này yêu cầu ${answer.length} đáp án. Bỏ chọn một phương án để đổi lựa chọn.`)
 }, true)
+async function markExam(id,answers){
+  const response=await fetch('/api/exam-grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,answers})})
+  if(!response.ok)throw Error('Máy chủ chưa chấm được bài. Đáp án của bạn đã lưu, hãy thử nộp lại.')
+  return response.json()
+}
+async function markResults(results){
+  await Promise.all(results.filter(r=>tests.find(t=>t.id===r.id)?.serverGraded).map(async r=>Object.assign(r,await markExam(r.id,r.answers))))
+}

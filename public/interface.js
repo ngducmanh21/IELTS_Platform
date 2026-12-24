@@ -208,7 +208,7 @@ function showAnswerOverview(){
     if(ctx?.ex.kind==='mock'&&!mockGroups(ctx.ex).get(ctx.state.activeSection)?.includes(part))return ''
     const t=tests.find(x=>x.id===id),d=readDraft(id),offset=numberOffset(ids,part)
     const items=(t.questions||[]).map((q,i)=>{
-      const a=d.answers?.[i],ok=a!==undefined&&String(a).trim()!==''&&(q.type!=='multi'||a.length===q.answer.length)
+      const a=d.answers?.[i],ok=a!==undefined&&String(a).trim()!==''&&(q.type!=='multi'||a.length===(q.requiredChoices||q.answer.length))
       const flag=d.flags?.includes(i)
       total++;if(ok)answered++;if(flag)flags++
       return `<button data-overview-part="${part}" data-overview-question="${i}" data-state="${ok?'filled':'empty'}" data-mark="${flag?'yes':'no'}" class="${ok?'answered':''}">${offset+i+1}${flag?' ⚑':''}</button>`

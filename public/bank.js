@@ -106,7 +106,8 @@ const originalBank = [
     "source": "STN Originals",
     "kind": "single",
     "questionType": "True / False / Not Given · Sentence completion · Short answers",
-    "passage": "A   In 1998 the market town of Elford paved over a narrow stream to make space for a car park. Engineers diverted the water into a concrete pipe. It could cope with ordinary rain, but new roofs and roads upstream meant water reached it faster than before. In 2012 three shops flooded in a single afternoon.\n\nB   A larger pipe would have been quick to install. However, planners feared this would simply move the problem downstream. They proposed opening the channel and making it twice as wide as the old stream. A shallow shelf on either bank would hold excess water for a few hours. Traders initially objected because thirty parking spaces would disappear. They withdrew their objections when a nearby school offered its playground for parking on Saturdays.\n\nC   Construction began in May 2015. Workers kept a short section of pipe beneath the bus station to avoid disrupting public transport. Volunteers planted reeds rather than trees because mature roots might damage nearby foundations. A wooden walkway was added the following spring.\n\nD   For five years sensors recorded the height of the water every fifteen minutes. During heavy rain the maximum flow immediately below the town fell by a quarter compared with storms of similar intensity before construction. Biologists counted nine species of dragonfly, up from four. The council has resisted requests to install lighting along the walkway because artificial light can disturb bats. A night survey of the bats has yet to be funded."
+    "passage": "A   In 1998 the market town of Elford paved over a narrow stream to make space for a car park. Engineers diverted the water into a concrete pipe. It could cope with ordinary rain, but new roofs and roads upstream meant water reached it faster than before. In 2012 three shops flooded in a single afternoon.\n\nB   A larger pipe would have been quick to install. However, planners feared this would simply move the problem downstream. They proposed opening the channel and making it twice as wide as the old stream. A shallow shelf on either bank would hold excess water for a few hours. Traders initially objected because thirty parking spaces would disappear. They withdrew their objections when a nearby school offered its playground for parking on Saturdays.\n\nC   Construction began in May 2015. Workers kept a short section of pipe beneath the bus station to avoid disrupting public transport. Volunteers planted reeds rather than trees because mature roots might damage nearby foundations. A wooden walkway was added the following spring.\n\nD   For five years sensors recorded the height of the water every fifteen minutes. During heavy rain the maximum flow immediately below the town fell by a quarter compared with storms of similar intensity before construction. Biologists counted nine species of dragonfly, up from four. The council has resisted requests to install lighting along the walkway because artificial light can disturb bats. A night survey of the bats has yet to be funded.",
+    "serverGraded": true
   },
   {
     "id": "stn-reading-2",
@@ -258,7 +259,8 @@ const originalBank = [
           "Previous use",
           "A digital photograph"
         ],
-        "format": "Multiple choice (many answers)"
+        "format": "Multiple choice (many answers)",
+        "requiredChoices": 2
       },
       {
         "q": "Which TWO items did Bell preserve for later checking?",
@@ -269,7 +271,8 @@ const originalBank = [
           "The artist’s tools",
           "Ranges of possible readings"
         ],
-        "format": "Multiple choice (many answers)"
+        "format": "Multiple choice (many answers)",
+        "requiredChoices": 2
       }
     ],
     "minutes": 20,
@@ -277,7 +280,8 @@ const originalBank = [
     "source": "STN Originals",
     "kind": "single",
     "questionType": "Matching headings · Matching features · Matching information · Multiple choice (many answers)",
-    "passage": "A   When a roof was removed from the old ferry terminal at Lowhaven, builders offered its oak beams to a museum. The curator expected to display traditional joints. Instead, a visiting scientist, Inez Hall, noticed a distinctive sequence of narrow rings. She had seen the same pattern in trees near a ruined abbey. What looked like waste timber might settle an argument about the age of the terminal.\n\nB   A tree usually adds a ring each growing season. Growth depends partly on rainfall, so neighbouring trees often share a pattern of wide and narrow rings. Marcus Lee began with living oaks whose outermost rings had a known date. By finding matching sequences in successively older pieces of wood he extended his record backwards by eight centuries. He used several samples for each period to reduce the influence of disease in an individual tree.\n\nC   Lee warned that a match does not automatically reveal when a building was erected. Carpenters often cut away outer layers, removing the most recent rings. Even if bark survives, a beam may have spent decades in another structure. Hall found redundant holes in several terminal beams. They suggested reuse, a conclusion supported by a receipt for second-hand wood found later in the town archive.\n\nD   Conservator Ruth Bell asked whether the same approach could help date a portrait on an oak panel. Removing a sample was out of the question. Instead, she photographed the exposed edge through a microscope and combined the images digitally. The youngest visible ring formed in 1682. This ruled out the traditional attribution to an artist who died in 1660, although it did not identify the painter.\n\nE   Some images showed scratches that could be mistaken for annual boundaries. Bell stored unedited photographs alongside her measurements so that others could check her decisions. She also recorded uncertain readings as ranges. A tidy sequence of single values, she argued, would conceal the very evidence needed to improve the result."
+    "passage": "A   When a roof was removed from the old ferry terminal at Lowhaven, builders offered its oak beams to a museum. The curator expected to display traditional joints. Instead, a visiting scientist, Inez Hall, noticed a distinctive sequence of narrow rings. She had seen the same pattern in trees near a ruined abbey. What looked like waste timber might settle an argument about the age of the terminal.\n\nB   A tree usually adds a ring each growing season. Growth depends partly on rainfall, so neighbouring trees often share a pattern of wide and narrow rings. Marcus Lee began with living oaks whose outermost rings had a known date. By finding matching sequences in successively older pieces of wood he extended his record backwards by eight centuries. He used several samples for each period to reduce the influence of disease in an individual tree.\n\nC   Lee warned that a match does not automatically reveal when a building was erected. Carpenters often cut away outer layers, removing the most recent rings. Even if bark survives, a beam may have spent decades in another structure. Hall found redundant holes in several terminal beams. They suggested reuse, a conclusion supported by a receipt for second-hand wood found later in the town archive.\n\nD   Conservator Ruth Bell asked whether the same approach could help date a portrait on an oak panel. Removing a sample was out of the question. Instead, she photographed the exposed edge through a microscope and combined the images digitally. The youngest visible ring formed in 1682. This ruled out the traditional attribution to an artist who died in 1660, although it did not identify the painter.\n\nE   Some images showed scratches that could be mistaken for annual boundaries. Bell stored unedited photographs alongside her measurements so that others could check her decisions. She also recorded uncertain readings as ranges. A tidy sequence of single values, she argued, would conceal the very evidence needed to improve the result.",
+    "serverGraded": true
   },
   {
     "id": "stn-reading-3",
@@ -435,7 +439,8 @@ const originalBank = [
     "source": "STN Originals",
     "kind": "single",
     "questionType": "Yes / No / Not Given · Multiple choice (one answer) · Matching sentence endings · Summary completion",
-    "passage": "It is tempting to judge a navigation system by the minutes it saves. For an ambulance crew, that may be entirely appropriate. For someone who has just moved to a city, however, the objective may be different. A system that issues a command at every corner can discourage exploration, especially when it recalculates the instant a walker deviates from the prescribed path.\n\nIn a small experiment sixty newcomers walked between a station and a gallery. Half followed spoken directions. The rest were shown a map for three minutes before setting off and could consult it again at two marked points. The groups arrived at roughly the same time. Yet when asked to draw the district the next day, map users included more landmarks and made fewer errors in the relative positions of streets. Nobody had been told to expect a drawing task.\n\nThere are reasons to be cautious. The study took place in daylight in a district with an unusually regular grid. The map group also stopped more often. Perhaps these pauses, rather than the map itself, gave walkers time to connect what they saw with what they already knew. A follow-up trial should give both groups equal opportunities to stop.\n\nSome designers now display a broad corridor instead of a thin line. A short detour within the corridor does not trigger an alert and may reveal a useful alternative. Another approach asks users to predict the next turn before showing it. Such interruptions are plainly unsuitable when attention is required elsewhere. A cyclist approaching a junction should not have to solve a puzzle.\n\nDirections based on a private memory, such as the shop where one bought a first bicycle, can be difficult to share with others. Public landmarks are more helpful, provided they are stable. A temporary advertising banner may be striking today and gone tomorrow. Even a permanent clock tower is of limited use to a pedestrian approaching from a street where it is hidden by trees.\n\nMy preference is for a system that gradually offers less assistance on familiar journeys while keeping detailed help available on request. The important test is whether people can find their way when the battery runs out. A low journey time on a familiar route is an unreliable measure of independence."
+    "passage": "It is tempting to judge a navigation system by the minutes it saves. For an ambulance crew, that may be entirely appropriate. For someone who has just moved to a city, however, the objective may be different. A system that issues a command at every corner can discourage exploration, especially when it recalculates the instant a walker deviates from the prescribed path.\n\nIn a small experiment sixty newcomers walked between a station and a gallery. Half followed spoken directions. The rest were shown a map for three minutes before setting off and could consult it again at two marked points. The groups arrived at roughly the same time. Yet when asked to draw the district the next day, map users included more landmarks and made fewer errors in the relative positions of streets. Nobody had been told to expect a drawing task.\n\nThere are reasons to be cautious. The study took place in daylight in a district with an unusually regular grid. The map group also stopped more often. Perhaps these pauses, rather than the map itself, gave walkers time to connect what they saw with what they already knew. A follow-up trial should give both groups equal opportunities to stop.\n\nSome designers now display a broad corridor instead of a thin line. A short detour within the corridor does not trigger an alert and may reveal a useful alternative. Another approach asks users to predict the next turn before showing it. Such interruptions are plainly unsuitable when attention is required elsewhere. A cyclist approaching a junction should not have to solve a puzzle.\n\nDirections based on a private memory, such as the shop where one bought a first bicycle, can be difficult to share with others. Public landmarks are more helpful, provided they are stable. A temporary advertising banner may be striking today and gone tomorrow. Even a permanent clock tower is of limited use to a pedestrian approaching from a street where it is hidden by trees.\n\nMy preference is for a system that gradually offers less assistance on familiar journeys while keeping detailed help available on request. The important test is whether people can find their way when the battery runs out. A low journey time on a familiar route is an unreliable measure of independence.",
+    "serverGraded": true
   },
   {
     "id": "stn-listening-1",
@@ -505,7 +510,8 @@ const originalBank = [
     "questionType": "Form completion · Note completion",
     "audio": "Hello, this is a message for Anna about the pottery course you booked. My surname is Milton. That's M, I, L, T, O, N. You asked about the Saturday session, but that's full, so I've reserved a place on Sunday. Please come to our studio on King Street. Don't go to Queen Street, that's only our office. Doors open at nine, and the class begins at nine thirty. There are twelve places in the room, but we've limited this workshop to eight people. The fee is forty pounds, including materials. Since you've already paid a deposit of ten pounds, please bring the remaining thirty in cash. You won't need your own tools, but do bring an apron. We'll make bowls in the morning. After lunch we'll try making tiles. There's a fridge for your sandwiches, and tea is free. Your work needs to dry before we fire it, so you can collect it in two weeks. If you can't come back in person we can arrange delivery by post for an extra fee.",
     "audioFile": "stn-listening-1",
-    "audioExt": "wav"
+    "audioExt": "wav",
+    "serverGraded": true
   },
   {
     "id": "stn-listening-2",
@@ -618,7 +624,8 @@ const originalBank = [
           "Bike hire",
           "Photography demonstration"
         ],
-        "format": "Multiple choice (many answers)"
+        "format": "Multiple choice (many answers)",
+        "requiredChoices": 2
       },
       {
         "q": "When must binoculars be returned?",
@@ -633,7 +640,8 @@ const originalBank = [
     "questionType": "Multiple choice (one answer) · Map labelling · Multiple choice (many answers) · Short answers",
     "audio": "Welcome to Willow Reserve. The reserve was once a quarry, though the farmland around it makes that hard to imagine. Today it is managed by a local charity. The council still owns the land. Our main aim is to protect nesting birds, so visitors must keep to the paths. Look at your plan with north at the top. You are at the entrance in the centre of the southern edge. The building immediately to your left, in the southwest corner, is the shop. Opposite the shop, in the southeast corner, is the café. Follow the central path north and you will reach a pond right in the middle. The hide is in the northwest corner, beyond the trees. In the northeast corner you will find the outdoor classroom. The two activities included with your ticket are a guided walk and a photography demonstration. Boat trips cost extra and bike hire is suspended. We close at five today. If you have borrowed binoculars, please return them to the shop by four thirty.",
     "audioFile": "stn-listening-2",
-    "audioExt": "wav"
+    "audioExt": "wav",
+    "serverGraded": true
   },
   {
     "id": "stn-listening-3",
@@ -740,7 +748,8 @@ const originalBank = [
     "questionType": "Multiple choice (one answer) · Note completion · Matching · Sentence completion",
     "audio": "I've read your proposal on student travel. You originally planned to study bus fares, but your revised focus on cycling is more manageable. Compare two campuses, rather than all five. Choose the riverside campus and the hill campus, because they have similar numbers of students but very different terrain. For the questionnaire, avoid sending a link to the cycling club alone. That would introduce bias. Ask the registrar to email a random sample instead. A hundred replies would be ideal, but sixty will be enough. Let's divide the tasks. Maya will design the questionnaire as she has experience with survey software. Ben was going to conduct interviews, but he will now prepare the maps. I'll handle interviews myself. Maya can also check the references. When presenting your findings use a bar chart to compare campuses. Leave the detailed tables in the appendix. And remember, the draft is due on Thursday, not Tuesday as it says on the old timetable.",
     "audioFile": "stn-listening-3",
-    "audioExt": "wav"
+    "audioExt": "wav",
+    "serverGraded": true
   },
   {
     "id": "stn-listening-4",
@@ -811,6 +820,7 @@ const originalBank = [
     "questionType": "Note completion · Flow-chart completion · Table completion",
     "audio": "Today's lecture concerns seed banks. Their main purpose is to preserve genetic diversity, rather than simply to supply farmers each spring. At the collection site, researchers record the altitude as well as the coordinates. They place samples in paper bags, because plastic can trap moisture. At the laboratory the first task is to remove debris using a sieve. The seeds then go to a drying room where the relative humidity is kept at fifteen percent. Once dry, the seeds are sealed in foil packets. Most are stored at minus eighteen degrees Celsius. Every ten years staff remove a small sample for a germination test. If fewer than eighty percent sprout, the team grows fresh plants to replenish the collection. Not every species tolerates drying. Seeds of some tropical trees die if they lose too much water. In these cases scientists may freeze tiny pieces of tissue in liquid nitrogen. An additional safeguard is to send a duplicate collection to another country, so that a single disaster cannot destroy both copies.",
     "audioFile": "stn-listening-4",
-    "audioExt": "wav"
+    "audioExt": "wav",
+    "serverGraded": true
   }
 ]

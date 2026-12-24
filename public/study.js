@@ -69,7 +69,7 @@ function mistakes(t,r){
 function renderRemedial(id){
   const t=tests.find(x=>x.id===id&&x.questions)
   if(!t){location.hash='#history';return}
-  const r=attempt(id),list=mistakes(t,r)
+  const r=attempt(id);if(t.serverGraded&&r?.feedback)t.questions.forEach((q,i)=>Object.assign(q,r.feedback[i]));const list=mistakes(t,r)
   let pos=0
   const draw=()=>{
     const i=list[pos],q=t.questions[i]

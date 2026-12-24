@@ -52,6 +52,7 @@ async function startSchool(){
   try{school={...await schoolRequest('session'),ready:true}}catch{school.ready=false}
   initializePlatform()
   initializeCompletion()
+  try{await loadMaterials()}catch(err){console.warn(err.message)}
   installMenu()
   window.addEventListener('hashchange',route)
   route()
@@ -93,7 +94,7 @@ async function renderClassroom(){
   if(!school.user){location.hash='#auth/login';return}
   const teacher=school.user.role==='teacher'
   app.innerHTML=pageHeading(teacher?'Giáo viên':'Học viên',teacher?'Bài cần chấm':'Bài gửi giáo viên',esc(school.user.name),' <a class="button-secondary" href="#profile">Hồ sơ</a><button class="button-secondary" data-school-logout>Đăng xuất</button>')+
-    `<section class="section"><div class="container"><div class="panel"><div class="panel-title"><h2>Đồng bộ học tập</h2><button id="refresh-class" class="button-secondary">Cập nhật</button></div><p id="sync-message" role="status">Dữ liệu riêng của tài khoản trên máy chủ này.</p><p>AI văn bản · ${school.ai?'Đã cấu hình':'Chưa cấu hình'} · AI giọng nói · ${school.ai&&school.audio?'Đã cấu hình':'Chưa cấu hình'}</p><button class="text-button" id="backup-study">Tải bản sao dữ liệu học dạng JSON</button></div><div id="class-list" aria-live="polite">Đang tải bài…</div></div></section>`
+    `<section class="section"><div class="container"><div class="panel"><div class="panel-title"><h2>Đồng bộ học tập</h2><button id="refresh-class" class="button-secondary">Cập nhật</button></div><p id="sync-message" role="status">Dữ liệu riêng của tài khoản trên máy chủ này.</p><p>AI văn bản · ${school.ai?'Đã cấu hình':'Chưa cấu hình'} · AI giọng nói · ${school.ai&&school.audio?'Đã cấu hình':'Chưa cấu hình'}</p><button class="text-button" id="backup-study">Tải bản sao dữ liệu học dạng JSON</button></div><section id="classes" class="panel"></section><div id="class-list" aria-live="polite">Đang tải bài…</div></div></section>`
   const list=app.querySelector('#class-list')
   app.querySelector('#backup-study').onclick=()=>{
     const a=document.createElement('a')
@@ -105,6 +106,7 @@ async function renderClassroom(){
   }
   try{
     await syncStudy()
+    await showClasses(app.querySelector('#classes'))
     const {rows,teachers}=await schoolRequest('inbox')
     if(!list.isConnected)return
     const drafts=getHistory().filter(r=>['Writing','Speaking'].includes(r.skill))
@@ -115,7 +117,9 @@ async function renderClassroom(){
     <label>Đề bài và bài viết hoặc lời nói đã chép lại<textarea name="content" rows="9" required maxlength="30000" class="field-control"></textarea></label><button class="button-primary">Gửi cho giáo viên đã chọn</button></form>`}</div>`
     list.innerHTML=submit+`<div class="panel"><h2>${rows.filter(x=>!x.graded).length} bài chờ chấm · ${rows.length} bài đã gửi</h2>${rows.map(r=>`<details class="criterion-card"><summary>${esc(r.title)} · ${r.graded?'Band '+esc(r.band):'Chờ chấm'}</summary>
     <p>${esc(teacher?r.studentName:r.teacherName)} · ${new Date(r.created).toLocaleString('vi-VN')}</p><p class="essay-text">${esc(r.content)}</p>${r.attached?`<button class="button-secondary" data-attachment="${r.id}">Nghe bản ghi</button>`:""}
-    ${teacher?`<form class="school-form" data-grade="${r.id}"><label>Band<input class="field-control" name="band" type="number" min="0" max="9" step="0.5" value="${esc(r.band)}" required></label><label>Nhận xét<textarea class="field-control" name="feedback" maxlength="16000" rows="5" required>${esc(r.feedback)}</textarea></label><button class="button-primary">Trả bài</button></form>`:`<p class="essay-text">${esc(r.feedback||'Đang đợi giáo viên phản hồi.')}</p>`}</details>`).join('')}</div>`
+    ${teacher?`<form class="school-form" data-grade="${r.id}">${markingFields(r)}<label>Band chung<input class="field-control" name="band" type="number" min="0" max="9" step="0.5" value="${esc(r.band)}" required></label><label>Nhận xét<textarea class="field-control" name="feedback" maxlength="16000" rows="5" required>${esc(r.feedback)}</textarea></label><button class="button-primary">Trả bài</button></form>`:`<p class="essay-text">${esc(r.feedback||'Đang đợi giáo viên phản hồi.')}
+${r.criteria?esc(rubricLabels(r).map((label,i)=>label+' · '+JSON.parse(r.criteria)[i]).join(' · ')):''}
+${esc(r.corrected||'')}</p>`}</details>`).join('')}</div>`
     list.querySelectorAll('[data-attachment]').forEach(button=>button.onclick=async()=>{
       try{
         const blob=await schoolRequest('attachment',{id:button.dataset.attachment})
@@ -126,6 +130,11 @@ async function renderClassroom(){
         playbackURLs.push(audio.src)
         button.replaceWith(audio)
       }catch(err){showSyncError(err)}
+    })
+    list.querySelectorAll('[data-ai-draft]').forEach(button=>button.onclick=async()=>{
+      button.disabled=true
+      try{const {draft}=await schoolRequest('draft-feedback',{id:button.form.dataset.grade});button.form.elements.feedback.value=draft}
+      catch(err){showSyncError(err)}finally{button.disabled=false}
     })
     const pick=list.querySelector('#my-paper')
     if(pick)pick.onchange=()=>{
@@ -138,6 +147,7 @@ async function renderClassroom(){
     list.onsubmit=async event=>{
       event.preventDefault()
       const f=event.target,data=Object.fromEntries(new FormData(f))
+      if(f.dataset.grade)data.criteria=[0,1,2,3].map(i=>Number(data['criterion'+i]))
       f.querySelector('button').disabled=true
       try{
         await schoolRequest(teacher?'grade':'submit',{...data,id:f.dataset.grade,lesson:drafts[pick?.value]?.id||''})
@@ -146,4 +156,56 @@ async function renderClassroom(){
       }catch(err){showSyncError(err);f.querySelector('button').disabled=false}
     }
   }catch(err){list.textContent=err.message}
+}
+async function showClasses(host){
+  const teacher=school.user.role==='teacher'
+  const {classes}=await schoolRequest('classes')
+  if(!host.isConnected)return
+  const studentOptions=c=>c.members.map(m=>`<option value="${m.id}">${esc(m.name)} (#${m.id})</option>`).join('')
+  host.innerHTML=`<h2>Lớp học</h2><form data-operation="${teacher?'create-class':'join-class'}" class="school-form"><label>${teacher?'Tên lớp':'Mã tham gia'}<input class="field-control" name="${teacher?'name':'code'}" required maxlength="100"></label><button class="button-primary">${teacher?'Tạo lớp':'Tham gia lớp'}</button></form>`+classes.map(c=>`
+    <details class="criterion-card"><summary>${esc(c.name)}</summary>${teacher?`<p>Mã tham gia <b>${esc(c.code)}</b></p><h3>Học viên (${c.members.length})</h3><ul>${c.members.map(m=>`<li>${esc(m.name)} (#${m.id})</li>`).join('')}</ul>`:''}
+    ${teacher&&c.members.length?`<form class="school-form" data-operation="assign"><input type="hidden" name="class" value="${c.id}"><label>Đề luyện<select name="lesson" class="field-control">${tests.filter(t=>!t.hidden).map(t=>`<option value="${esc(t.id)}">${esc(t.skill+' · '+t.title)}</option>`).join('')}</select></label><label>Giao cho<select class="field-control" name="student"><option value="0">Cả lớp</option>${studentOptions(c)}</select></label><label>Hạn nộp<input type="datetime-local" class="field-control" name="due" required></label><button class="button-primary">Giao bài</button></form>
+    <details><summary>Đặt lại mật khẩu học viên</summary><form class="school-form" data-operation="reset-student"><input type="hidden" name="class" value="${c.id}"><label>Học viên<select name="student">${studentOptions(c)}</select></label><label>Mật khẩu mới<input type="password" autocomplete="new-password" name="password" required minlength="10" maxlength="200"></label><button>Đặt lại mật khẩu</button></form></details>`:''}
+    <h3>Bài tập</h3>${c.work.map(w=>`<article class="criterion-card"><b>${esc(w.title)}</b><p>${teacher?esc(w.studentName)+' · ':''}${w.graded?'Đã trả':w.review?(w.created>w.due?'Nộp muộn':'Đã nộp'):'Chưa làm'} · Hạn ${new Date(w.due).toLocaleString('vi-VN')}</p>
+    ${teacher||w.review?'':`<a href="#test/${esc(w.lesson)}">Mở đề</a><form class="school-form" data-operation="submit-assignment"><input type="hidden" name="id" value="${w.id}"><label>Bài nộp<textarea name="content" required maxlength="30000">${esc(getHistory().find(r=>r.id===w.lesson)?.essay||'')}</textarea></label><button>Nộp cho giáo viên</button></form>`}</article>`).join('')||'<p>Chưa có bài tập.</p>'}</details>`).join('')
+  if(teacher)importPanel(host)
+  host.onsubmit=async event=>{
+    event.preventDefault()
+    const form=event.target,data=Object.fromEntries(new FormData(form)),button=form.querySelector('button')
+    if(data.due){data.due=new Date(data.due).getTime();data.title=tests.find(t=>t.id===data.lesson)?.title}
+    button.disabled=true
+    try{if(form.dataset.operation==="import-material")await importForm(form);else await schoolRequest(form.dataset.operation,data);toast('Đã lưu');renderClassroom()}
+    catch(err){button.disabled=false;showSyncError(err)}
+  }
+}
+
+function rubricLabels(review){
+  const speaking=tests.find(t=>t.id===review.lesson)?.skill==='Speaking'||review.attached
+  return speaking?['Fluency and coherence','Lexical resource','Grammatical range and accuracy','Pronunciation']:['Task achievement / response','Coherence and cohesion','Lexical resource','Grammatical range and accuracy']
+}
+function markingFields(review){
+  const bands=review.criteria?JSON.parse(review.criteria):[]
+  return rubricLabels(review).map((name,i)=>`<label>${name}<input class="field-control" name="criterion${i}" type="number" min="0" max="9" step="0.5" required value="${bands[i]??''}"></label>`).join('')+`<label>Sửa trực tiếp trên bài<textarea name="corrected" rows="8" maxlength="40000">${esc(review.corrected??review.content)}</textarea></label><button type="button" class="button-secondary" data-ai-draft>Soạn nhận xét nháp bằng AI</button>`
+}
+let importedWords=[]
+async function loadMaterials(){
+  if(!school.user)return
+  const {items}=await schoolRequest('materials')
+  importedWords=items.filter(t=>t.skill==='Vocabulary').flatMap(t=>t.words)
+  tests.push(...items.filter(t=>t.skill!=='Vocabulary'&&!tests.some(x=>x.id===t.id)))
+}
+function importPanel(host){
+  host.insertAdjacentHTML('beforeend',`<details class="criterion-card"><summary>Nhập đề hoặc bộ từ vựng</summary>
+  <p>Nhập mỗi đề dưới dạng JSON. Với Listening, chọn thêm tệp âm thanh. Số thứ tự đáp án trắc nghiệm bắt đầu từ 0.</p>
+  <pre style="white-space:pre-wrap">${esc(JSON.stringify({skill:'Reading',title:'Tên đề',passage:'Bài đọc',questions:[{type:'gap',q:'Câu hỏi',answer:'Đáp án',why:'Giải thích'}]},null,2))}</pre>
+  <p>Bộ từ dùng skill “Vocabulary”, title và danh sách words gồm word, meaning, example.</p>
+  <form data-operation="import-material" class="school-form"><label>Tệp JSON<input type="file" name="file" accept=".json" required></label><label>Audio Listening<input type="file" name="audioFile" accept="audio/mpeg,audio/wav,audio/mp4,audio/ogg"></label><button class="button-primary">Nhập học liệu</button></form></details>`)
+}
+async function importForm(form){
+  const material=JSON.parse(await form.elements.file.files[0].text())
+  const file=form.elements.audioFile.files[0]
+  if(file&&file.size>7000000)throw Error('Audio tối đa 7 MB.')
+  const audio=file?await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)}):null
+  await schoolRequest('import-material',{material,audio})
+  await loadMaterials()
 }
