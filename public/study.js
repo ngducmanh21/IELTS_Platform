@@ -67,7 +67,7 @@ function mistakes(t,r){
   return t.questions.map((q,i)=>i).filter(i=>!r||!answerCorrect(t.questions[i],r.answers?.[i]))
 }
 function renderRemedial(id){
-  const t=tests.find(x=>x.id===id&&x.questions)
+  const original=tests.find(x=>x.id===id&&x.questions),t=original?.serverGraded?structuredClone(original):original
   if(!t){location.hash='#history';return}
   const r=attempt(id);if(t.serverGraded&&r?.feedback)t.questions.forEach((q,i)=>Object.assign(q,r.feedback[i]));const list=mistakes(t,r)
   let pos=0

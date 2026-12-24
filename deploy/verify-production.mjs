@@ -8,10 +8,11 @@ const suffix=randomUUID()
 function client(role){
   let id=0,cookie=''
   const email=role+'-'+suffix+'@example.invalid'
-  return {email,get id(){return id},async call(path,data={},status=200){
-    const response=await fetch(origin+'/api/school/'+path,{method:'POST',headers:{origin,cookie,'Content-Type':'application/json','x-student-id':String(id)},body:JSON.stringify(data)})
+  return {email,get id(){return id},async call(path,data={},status=200,clip=''){
+    const response=await fetch(origin+'/api/school/'+path,{method:'POST',headers:{origin,cookie,'Content-Type':clip?'audio/wav':'application/json','x-clip':clip,'x-student-id':String(id)},body:clip?data:JSON.stringify(data)})
     assert.equal(response.status,status,path)
     if(response.headers.has('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0]
+    if(path==='attachment'&&status===200)return Buffer.from(await response.arrayBuffer())
     const body=await response.json()
     if(path==='session')id=body.user.id
     return body
@@ -60,6 +61,20 @@ try{
     const {id}=await teacher.call('import-material',{material},201)
     assert.ok((await student.call('materials')).items.some(item=>item.id===id))
   }
+  const lesson='speaking-hometown'
+  await teacher.call('assign',{class:group.id,lesson,title:'Audio assignment',due:Date.now()+600000},201)
+  const speaking=(await student.call('classes')).classes[0].work.find(w=>w.lesson===lesson)
+  const clips=[]
+  for(let i=0;i<2;i++){
+    const key=lesson+'-'+i+'-'+randomUUID()
+    await student.call('clip',sample,200,key)
+    clips.push({question:i,key})
+  }
+  await student.call('submit-assignment',{id:speaking.id,clips},201)
+  const audioReview=(await teacher.call('inbox')).rows.find(r=>r.lesson===lesson)
+  assert.deepEqual(audioReview.audioQuestions,[0,1])
+  for(const question of audioReview.audioQuestions)assert.deepEqual(await teacher.call('attachment',{id:audioReview.id,question}),sample)
+  console.log('Speaking assignment: both submitted recordings retrieved by teacher.')
   await teacher.call('reset-student',{class:group.id,student:student.id,password:randomUUID()})
   await student.call('inbox',{},401)
   console.log('Production classroom, assignment, AI draft isolation, marking, import validation and password reset passed.')
@@ -75,7 +90,7 @@ try{
         'DELETE FROM assignments WHERE class IN (SELECT id FROM classes WHERE teacher=?)',
         'DELETE FROM members WHERE class IN (SELECT id FROM classes WHERE teacher=?)',
         'DELETE FROM classes WHERE teacher=?','DELETE FROM marking WHERE review IN (SELECT id FROM reviews WHERE teacher=?)',
-        'DELETE FROM reviews WHERE teacher=?','DELETE FROM imports WHERE teacher=?','DELETE FROM sessions WHERE uid=?','DELETE FROM users WHERE id=?'
+        'DELETE FROM reviews WHERE teacher=?','DELETE FROM imports WHERE teacher=?','DELETE FROM recordings WHERE uid=?','DELETE FROM sessions WHERE uid=?','DELETE FROM users WHERE id=?'
       ])db.prepare(sql).run(id)
     }
     db.exec('COMMIT')
