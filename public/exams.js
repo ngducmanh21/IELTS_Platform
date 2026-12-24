@@ -1,7 +1,14 @@
 function installOriginals(){
   tests.push(...originalBank)
   for(const skill of ['Reading','Listening']){
-    const parts=originalBank.filter(t=>t.skill===skill)
+    const parts=originalBank.filter(t=>t.skill===skill).map(t=>{
+      const omit={'stn-reading-2':[9,10],'stn-listening-2':[9]}[t.id]
+      if(!omit)return t
+      const questions=t.questions.filter((_,i)=>!omit.includes(i)).map(q=>({...q}))
+      const variant={...t,id:t.id+'-exam',questions,formats:[...new Set(questions.map(q=>q.format))],hidden:true}
+      tests.push(variant)
+      return variant
+    })
     FULL_EXAMS.push({id:'full-'+skill.toLowerCase(),title:`IELTS Academic ${skill} · Full Test`,skill,
       partIds:parts.map(t=>t.id),questions:40,minutes:skill==='Reading'?60:30,source:'STN Originals',kind:'full'})
   }
@@ -21,18 +28,23 @@ function installOriginals(){
 }
 function formatsOf(test){return test.formats||[test.questionType]}
 function audioPath(t){if(t.id.startsWith("import-"))return "";return `./assets/audio/${t.audioFile||t.id}.${t.audioExt||'mp3'}`}
+function questionSlots(questions){return (questions||[]).reduce((n,q)=>n+(q.requiredChoices||1),0)}
+function questionNumber(questions,index,offset=0){
+  const start=offset+1+questionSlots(questions.slice(0,index)),width=questions[index]?.requiredChoices||1
+  return width===1?String(start):start+'–'+(start+width-1)
+}
 function numberOffset(ids,index){
   const skill=tests.find(t=>t.id===ids[index]).skill
-  return ids.slice(0,index).reduce((n,id)=>n+(tests.find(t=>t.id===id&&t.skill===skill)?.questions?.length||0),0)
+  return ids.slice(0,index).reduce((n,id)=>n+questionSlots(tests.find(t=>t.id===id&&t.skill===skill)?.questions),0)
 }
 function groupedQuestions(t,d){
   const ctx=platformFullContext,offset=ctx?numberOffset(ctx.ex.partIds,ctx.state.index):0
   const groups=t.questions.map((q,i)=>{
-    const n=offset+i+1
+    const n=ctx?questionNumber(t.questions,i,offset):offset+i+1
     const answer=d.answers?.[i],flag=d.flags?.includes(i)
     let heading=''
     if(q.format!==t.questions[i-1]?.format){
-      const last=t.questions.findLastIndex(x=>x.format===q.format)+offset+1
+      const lastIndex=t.questions.findLastIndex(x=>x.format===q.format),last=offset+(ctx?questionSlots(t.questions.slice(0,lastIndex+1)):lastIndex+1)
       const instruction=q.type==='gap'?'Write NO MORE THAN TWO WORDS AND/OR A NUMBER.':q.type==='multi'?'Choose TWO answers.':q.type==='matching'?'Choose the matching option for each item.':'Choose ONE answer.'
       heading=`<header class="exam-group"><b>${n===last?'Question '+n:`Questions ${n}–${last}`} · ${esc(q.format)}</b><p>${instruction}</p></header>`
       if(q.format==='Map labelling')heading+='<figure class="exam-map" aria-label="Nature reserve plan"><b>A</b><span>↑ North</span><b>B</b><span></span><b>C</b><span></span><b>D</b><span>Entrance</span><b>E</b></figure>'

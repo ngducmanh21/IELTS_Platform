@@ -32,7 +32,7 @@ for (const exam of state.FULL_EXAMS) {
   const prompts=exam.partIds.flatMap(id=>state.tests.find(t=>t.id===id)?.questions?.map(q=>q.q)||[]);
   assert.equal(new Set(prompts).size,prompts.length,'Repeated questions in '+exam.id);
   for (const id of exam.partIds) assert.ok(ids.includes(id), `Missing full-test part: ${id}`);
-  if (['Reading','Listening'].includes(exam.skill)) assert.equal(exam.partIds.reduce((sum,id)=>sum+state.tests.find(t=>t.id===id).questions.length,0),40);
+  if (['Reading','Listening'].includes(exam.skill)) assert.equal(exam.partIds.reduce((sum,id)=>sum+state.tests.find(t=>t.id===id).questions.reduce((n,q)=>n+(q.requiredChoices||1),0),0),40);
 }
 for (let i=0;i<state.UI_MOCK.dictation.length;i++) {await access(new URL(`assets/audio/dictation-${i}.mp3`,root));await access(new URL(`assets/audio/dictation-${i}-female.mp3`,root));}
 for(const t of state.tests.filter(t=>t.promptLinks)){assert.equal(t.promptLinks.length,t.prompts.length);assert.ok(t.promptLinks.every(url=>/^https:\/\/e-learning\.youpass\.vn\/practice\/speaking-part-1\/\d+$/.test(url)))}

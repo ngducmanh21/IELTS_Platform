@@ -211,7 +211,7 @@ function showAnswerOverview(){
       const a=d.answers?.[i],ok=a!==undefined&&String(a).trim()!==''&&(q.type!=='multi'||a.length===(q.requiredChoices||q.answer.length))
       const flag=d.flags?.includes(i)
       total++;if(ok)answered++;if(flag)flags++
-      return `<button data-overview-part="${part}" data-overview-question="${i}" data-state="${ok?'filled':'empty'}" data-mark="${flag?'yes':'no'}" class="${ok?'answered':''}">${offset+i+1}${flag?' ⚑':''}</button>`
+      return `<button data-overview-part="${part}" data-overview-question="${i}" data-state="${ok?'filled':'empty'}" data-mark="${flag?'yes':'no'}" class="${ok?'answered':''}">${ctx?questionNumber(t.questions,i,offset):offset+i+1}${flag?' ⚑':''}</button>`
     }).join('')
     return `<section class="overview-part"><h3>${esc(t.title)}</h3>${items?`<div class="overview-grid">${items}</div>`:`<button class="button-secondary" data-overview-part="${part}" data-overview-question="0">${t.skill==='Speaking'?Object.keys(d.clipKeys||{}).length+'/'+t.prompts.length+' câu đã ghi âm':numWords(d.essay)+' từ'} · Mở phần này →</button>`}</section>`
   }).join('')
