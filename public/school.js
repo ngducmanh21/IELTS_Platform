@@ -140,7 +140,7 @@ ${esc(r.corrected||'')}</p>`}</details>`).join('')}</div>`
     if(pick)pick.onchange=()=>{
       const r=pick.value===''?null:drafts[Number(pick.value)],t=tests.find(x=>x.id===r?.id)
       list.querySelector('#attach-label').hidden=t?.skill!=='Speaking'
-      pick.form.elements.clip.innerHTML='<option value="">Không đính kèm</option>'+(t?.prompts||[]).map((q,i)=>'<option value="'+esc(t.id)+'-'+i+'">'+esc(q)+'</option>').join('')
+      pick.form.elements.clip.innerHTML='<option value="">Không đính kèm</option>'+(t?.prompts||[]).map((q,i)=>r.clipKeys!==undefined&&!r.clipKeys[i]?'':'<option value="'+esc(r.clipKeys?.[i]||(r.clipKeys===undefined?t.id+'-'+i:''))+'">'+esc(q)+'</option>').join('')
       pick.form.elements.title.value=r?.title||''
       pick.form.elements.content.value=r?[t?.prompt,r.essay||studyStore.getItem('stn_feedback_'+r.id+'_'+r.at+'_script')||Object.values(r.transcripts||{}).join('\n')||r.notes].filter(Boolean).join('\n\n'):''
     }
@@ -148,12 +148,14 @@ ${esc(r.corrected||'')}</p>`}</details>`).join('')}</div>`
       event.preventDefault()
       const f=event.target,data=Object.fromEntries(new FormData(f))
       if(f.dataset.grade)data.criteria=[0,1,2,3].map(i=>Number(data['criterion'+i]))
-      f.querySelector('button').disabled=true
+      const submit=event.submitter||f.querySelector('button:not([type=button])')
+      if(submit.disabled)return
+      submit.disabled=true
       try{
         await schoolRequest(teacher?'grade':'submit',{...data,id:f.dataset.grade,lesson:drafts[pick?.value]?.id||''})
         toast(teacher?'Đã trả bài.':'Đã gửi bài.')
         if(list.isConnected)renderClassroom()
-      }catch(err){showSyncError(err);f.querySelector('button').disabled=false}
+      }catch(err){showSyncError(err);submit.disabled=false}
     }
   }catch(err){list.textContent=err.message}
 }
