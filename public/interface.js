@@ -162,6 +162,7 @@ function refineRoom(){
   if(t.skill==='Listening'){
     const player=root.querySelector('.audio-controls')
     const audio=root.querySelector('audio')
+    if(!player||!audio)return
     player.insertAdjacentHTML('beforeend',`<label class="player-volume">Âm lượng <input aria-label="Âm lượng" type="range" min="0" max="100" value="${studyStore.getItem('stn_volume')||90}"></label>`)
     const slider=player.querySelector('.player-volume input')
     audio.volume=slider.value/100
