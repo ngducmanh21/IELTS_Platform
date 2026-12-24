@@ -1,3 +1,4 @@
+import { draftWithBedrock } from './bedrock.mjs'
 import { importService } from './imports.mjs'
 import { classService } from './classes.mjs'
 import { DatabaseSync } from 'node:sqlite'
@@ -67,7 +68,7 @@ export function accounts(path=openDatabase()){
       try{data=JSON.parse(raw)}catch{return fail(400,'Dữ liệu không hợp lệ.')}
       if(!data||typeof data!=='object')return fail(400,'Dữ liệu không hợp lệ.')
     }
-    if(action==='session')return send(200,{user,study:user?JSON.parse(get('SELECT study FROM users WHERE id=?',user.id).study):{},ai:!!(process.env.IELTS_AI_MODEL&&process.env.IELTS_AI_URL),audio:!!process.env.IELTS_AUDIO_MODEL})
+    if(action==='session')return send(200,{user,study:user?JSON.parse(get('SELECT study FROM users WHERE id=?',user.id).study):{},ai:!!process.env.IELTS_BEDROCK_MODEL||!!(process.env.IELTS_AI_MODEL&&process.env.IELTS_AI_URL),audio:!!process.env.IELTS_AUDIO_MODEL})
     if(action==='register'||action==='login'){
       const email=String(data.email||'').trim().toLowerCase(),name=String(data.name||'').trim()
       if(!/^\S+@\S+\.\S+$/.test(email)||email.length>254||typeof data.password!=='string'||data.password.length<10||data.password.length>200)return fail(400,'Kiểm tra email và mật khẩu từ 10 đến 200 ký tự.')
@@ -141,6 +142,9 @@ export function accounts(path=openDatabase()){
     if(action==='draft-feedback'&&teacher){
       const review=get('SELECT content,title FROM reviews WHERE id=? AND teacher=?',Number(data.id),user.id)
       if(!review)return fail(404,'Không tìm thấy bài.')
+      if(process.env.IELTS_BEDROCK_MODEL){
+        try{return send(200,{draft:await draftWithBedrock(review)})}catch{return fail(502,'Bedrock chưa phản hồi. Hãy thử lại.')}
+      }
       const {IELTS_AI_URL:url,IELTS_AI_MODEL:model,IELTS_AI_KEY:key}=process.env
       if(!url||!model)return fail(503,'Chưa cấu hình dịch vụ AI trên máy chủ.')
       try{

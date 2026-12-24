@@ -45,6 +45,28 @@ try{
   await student('grade',grade,403)
   await teacher('grade',grade)
   assert.equal((await second('inbox')).rows[0].feedback,grade.feedback)
+  await teacher('create-class',{name:'Test group'},201)
+  const [group]=(await teacher('classes')).classes
+  await student('join-class',{code:group.code})
+  const [{members}]=(await teacher('classes')).classes
+  assert.equal(members.length,1)
+  const work={class:group.id,student:members[0].id,lesson:'writing-cities',title:'Writing test',due:Date.now()+60000}
+  await teacher('assign',work,201)
+  const [task]=(await student('classes')).classes[0].work
+  await other('submit-assignment',{id:task.id,content:'Not assigned'},403)
+  await student('submit-assignment',{id:task.id,content:'My essay'},201)
+  const review=(await teacher('classes')).classes[0].work[0].review
+  await teacher('grade',{id:review,criteria:[6,7,6.5,7],corrected:'Edited essay',band:6.5,feedback:'Published'})
+  assert.ok((await student('classes')).classes[0].work[0].graded)
+  assert.equal((await student('inbox')).rows[0].corrected,'Edited essay')
+  await student('draft-feedback',{id:review},403)
+  await teacher('import-material',{material:{skill:'Listening',title:'Bad',questions:[{}]}},400)
+  await teacher('import-material',{material:{skill:'Vocabulary',title:'Set',words:[{word:'one',meaning:'một'}]}},201)
+  assert.equal((await student('materials')).items.length,1)
+  await teacher('reset-student',{class:group.id,student:members[0].id,password:'fresh-test-password'})
+  await student('inbox',{},401)
+  await student('login',{...account('learner'),password:'fresh-test-password'})
+  await student('session')
   await student('logout')
   await student('inbox',{},401)
   console.log('Verified sessions, sync conflicts, teacher review, recording isolation and logout.')
