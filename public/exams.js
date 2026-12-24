@@ -147,7 +147,10 @@ function resultsByFormat(rows){
     if(!t.formats){add(t.questionType||'Tổng hợp',row);continue}
     for(const format of t.formats){
       const indices=t.questions.flatMap((q,i)=>q.format===format?[i]:[])
-      add(format,{...row,total:indices.length,score:indices.filter(i=>answerCorrect(t.questions[i],row.answers?.[i])).length})
+      const questions=indices.map(i=>({...t.questions[i],...row.feedback?.[i]}))
+      const total=questions.reduce((sum,q)=>sum+(q.type==='multi'?(q.requiredChoices||q.answer?.length||2):1),0)
+      const score=questions.reduce((sum,q,j)=>sum+examPoints(q,row.answers?.[indices[j]]),0)
+      add(format,{...row,total,score})
     }
   }
   return groups
@@ -183,9 +186,11 @@ document.addEventListener('change', event => {
   toast(`Câu này yêu cầu ${answer.length} đáp án. Bỏ chọn một phương án để đổi lựa chọn.`)
 }, true)
 async function markExam(id,answers){
-  const response=await fetch('/api/exam-grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,answers})})
-  if(!response.ok)throw Error('Máy chủ chưa chấm được bài. Đáp án của bạn đã lưu, hãy thử nộp lại.')
-  return response.json()
+  const draft=readDraft(id)
+  const receipt=draft.examReceipt||crypto.randomUUID()
+  if(!draft.examReceipt){draft.examReceipt=receipt;saveDraft(id,draft)}
+  await schoolRequest('exam-submit',{id,answers,receipt})
+  return schoolRequest('exam-review',{receipt})
 }
 async function markResults(results){
   await Promise.all(results.filter(r=>tests.find(t=>t.id===r.id)?.serverGraded).map(async r=>Object.assign(r,await markExam(r.id,r.answers))))

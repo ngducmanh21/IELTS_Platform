@@ -1,4 +1,5 @@
 import { draftWithBedrock } from './bedrock.mjs'
+import { grade } from './exam-grading.mjs'
 import { importService } from './imports.mjs'
 import { classService } from './classes.mjs'
 import { DatabaseSync } from 'node:sqlite'
@@ -39,6 +40,7 @@ export function accounts(path=openDatabase()){
   const materials=importService(db)
   const handleClasses=classService(db)
   db.exec('CREATE TABLE IF NOT EXISTS marking(review INTEGER PRIMARY KEY REFERENCES reviews(id), criteria TEXT, corrected TEXT)')
+  db.exec('CREATE TABLE IF NOT EXISTS exam_submissions(receipt TEXT PRIMARY KEY, uid INTEGER, lesson TEXT NOT NULL, answers TEXT NOT NULL, submitted INTEGER NOT NULL)')
   const attempts=new Map()
   return async function api(req,res,port){
     const send=(code,body={})=>{
@@ -67,6 +69,21 @@ export function accounts(path=openDatabase()){
     if(action!=='clip'){
       try{data=JSON.parse(raw)}catch{return fail(400,'Dữ liệu không hợp lệ.')}
       if(!data||typeof data!=='object')return fail(400,'Dữ liệu không hợp lệ.')
+    }
+    if(action==='exam-submit'||action==='exam-review'){
+      if(typeof data.receipt!=='string'||!/^[-a-f0-9]{36}$/i.test(data.receipt))return fail(400,'Lượt thi không hợp lệ.')
+      const receipt=hash(data.receipt),owner=user?.id??null
+      if(action==='exam-submit'){
+        if(size>65536||!grade(data.id,data.answers))return fail(400,'Đề hoặc bài nộp không hợp lệ.')
+        run('INSERT OR IGNORE INTO exam_submissions VALUES(?,?,?,?,?)',receipt,owner,data.id,JSON.stringify(data.answers),Date.now())
+      }
+      const row=get('SELECT * FROM exam_submissions WHERE receipt=? AND uid IS ?',receipt,owner)
+      if(!row)return fail(404,'Không tìm thấy lượt đã nộp.')
+      if(action==='exam-submit'){
+        if(row.lesson!==data.id||row.answers!==JSON.stringify(data.answers))return fail(409,'Lượt thi đã nộp.')
+        return send(200,{submitted:true})
+      }
+      return send(200,grade(row.lesson,JSON.parse(row.answers)))
     }
     if(action==='session')return send(200,{user,study:user?JSON.parse(get('SELECT study FROM users WHERE id=?',user.id).study):{},ai:!!process.env.IELTS_BEDROCK_MODEL||!!(process.env.IELTS_AI_MODEL&&process.env.IELTS_AI_URL),audio:!!process.env.IELTS_AUDIO_MODEL})
     if(action==='register'||action==='login'){
@@ -121,13 +138,14 @@ export function accounts(path=openDatabase()){
     if(['import-material','materials','material-audio'].includes(action))return materials(action,user,data,send,fail)
     if(['classes','create-class','join-class','assign','submit-assignment','reset-student'].includes(action))return handleClasses(action,user,data,send,fail)
     if(action==='attachment'){
-      const file=get('SELECT a.* FROM attachments a JOIN reviews r ON r.id=a.review WHERE r.id=? AND (r.student=? OR r.teacher=?)',Number(data.id),user.id,user.id)
+      const file=data.question!==undefined?get('SELECT a.* FROM assignment_audio a JOIN reviews r ON r.id=a.review WHERE r.id=? AND a.question=? AND (r.student=? OR r.teacher=?)',Number(data.id),Number(data.question),user.id,user.id):get('SELECT a.* FROM attachments a JOIN reviews r ON r.id=a.review WHERE r.id=? AND (r.student=? OR r.teacher=?)',Number(data.id),user.id,user.id)
       if(!file)return fail(404,'Không tìm thấy bản ghi.')
       res.writeHead(200,{'Content-Type':file.mime,'Cache-Control':'no-store'})
       return res.end(file.content)
     }
     if(action==='inbox'){
       const rows=db.prepare('SELECT r.*,m.criteria,m.corrected,EXISTS(SELECT 1 FROM attachments a WHERE a.review=r.id) attached,s.name studentName,t.name teacherName FROM reviews r LEFT JOIN marking m ON m.review=r.id JOIN users s ON s.id=r.student JOIN users t ON t.id=r.teacher WHERE r.'+(teacher?'teacher':'student')+'=? ORDER BY r.id DESC').all(user.id)
+      for(const row of rows)row.audioQuestions=db.prepare('SELECT question FROM assignment_audio WHERE review=? ORDER BY question').all(row.id).map(r=>r.question)
       return send(200,{rows,teachers:teacher?[]:db.prepare("SELECT id,name FROM users WHERE role='teacher' ORDER BY name").all()})
     }
     if(action==='submit'&&!teacher){

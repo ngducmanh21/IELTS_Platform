@@ -30,7 +30,7 @@ function renderDashboard(){
       <section><h3><small class="legend">🟢 Có nộp bài</small>Biểu đồ “chăm chỉ” của bạn<small>Bấm vào ngày hoặc tuần để xem chi tiết số bài đã làm</small></h3><div id="portal-calendar"></div></section>
       <section><h3>Thống kê số bài đã làm trong tuần</h3><div id="portal-week"></div></section>
     </div>
-    <h2>📚 Khóa học của tôi</h2><section class="portal-courses">${next.map(x=>`<a href="#test/${x.id}">${portalDate(new Date(x.date))} · ${esc(tests.find(t=>t.id===x.id)?.title||x.day)} ↗</a>`).join('')||'<span>Chưa có buổi học sắp tới</span>'}<a href="#plan">Kế hoạch của tôi ›</a><a href="#classroom">Lớp học ›</a></section>
+    <h2><a href="#courses">Khóa học của tôi</a></h2><section class="portal-courses">${next.map(x=>`<a href="#test/${x.id}">${portalDate(new Date(x.date))} · ${esc(tests.find(t=>t.id===x.id)?.title||x.day)} ↗</a>`).join('')||'<span>Chưa có buổi học sắp tới</span>'}<a href="#plan">Kế hoạch của tôi ›</a><a href="#classroom">Lớp học ›</a></section>
     <h2>🕘 Lịch sử làm bài</h2><section class="portal-history"></section></div>`
   app.querySelectorAll('[data-edit-score]').forEach(b=>b.onclick=()=>portalEdit(false))
   app.querySelector('[data-edit-date]').onclick=()=>portalEdit(true)
@@ -122,4 +122,10 @@ function portalEdit(dateMode){
     modal.close()
     renderDashboard()
   }
+}
+
+function renderCourses(){
+  const courses=[['Listening',24],['Writing',28],['Speaking',24]]
+  const syllabus=courses.map(([name,total])=>`<details class="criterion-card"><summary>${name} · ${total} buổi</summary><ol>${Array.from({length:total},(_,i)=>`<li>Buổi ${i+1} · Chờ bài giảng</li>`).join('')}</ol></details>`).join('')
+  app.innerHTML=pageHeading('Tự học','Khóa học','Chương trình học theo buổi')+`<section class="section"><div class="container panel">${syllabus}<h2>Giáo trình trung tâm</h2>${['Ngữ pháp','Phát âm'].map(name=>`<details class="criterion-card"><summary>${name}</summary><p>Chưa có bài học.</p></details>`).join('')}</div></section>`
 }

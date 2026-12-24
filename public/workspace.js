@@ -102,7 +102,7 @@ function bindExamAudio(){
         save();status.textContent='Phần nghe '+(progress.part+1)+'/'+parts.length;play()
       }
     }
-    const retry=()=>{button.disabled=false;button.textContent='Tiếp tục phát';status.textContent='Âm thanh bị gián đoạn. Bấm tiếp tục để nghe từ vị trí đã lưu.'}
+    const retry=()=>{if(examTrack!==audio)return;button.hidden=false;button.disabled=false;button.textContent='Tiếp tục phát';status.textContent='Âm thanh bị gián đoạn. Bấm tiếp tục để nghe từ vị trí đã lưu.'}
     audio.onerror=retry
     try{await audio.play();button.hidden=true;progress.started=true;save()}catch{retry()}
   }

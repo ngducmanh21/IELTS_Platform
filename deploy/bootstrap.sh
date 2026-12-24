@@ -8,9 +8,10 @@ useradd --system --home-dir /var/lib/ielts --shell /sbin/nologin ielts
 chown ielts:ielts /var/lib/ielts
 chmod 700 /var/lib/ielts
 ln -s /var/lib/ielts /opt/ielts/.data
-for file in serve accounts coach classes imports bedrock; do
+for file in serve accounts coach classes imports bedrock exam-grading; do
   curl --retry 5 -fsSL "https://raw.githubusercontent.com/ngducmanh21/IELTS_Platform/$revision/scripts/$file.mjs" -o "/opt/ielts/scripts/$file.mjs"
 done
+curl --retry 5 -fsSL "https://raw.githubusercontent.com/ngducmanh21/IELTS_Platform/$revision/scripts/exam-keys.json" -o /opt/ielts/scripts/exam-keys.json
 node_bin=$(command -v node-22 || command -v node)
 cat >/etc/systemd/system/ielts.service <<EOF
 [Unit]

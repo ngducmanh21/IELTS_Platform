@@ -5,6 +5,7 @@ export function classService(db){
     CREATE TABLE IF NOT EXISTS members(class INTEGER REFERENCES classes(id), student INTEGER REFERENCES users(id), PRIMARY KEY(class,student));
     CREATE TABLE IF NOT EXISTS assignments(id INTEGER PRIMARY KEY,class INTEGER REFERENCES classes(id),lesson TEXT,title TEXT,due INTEGER);
     CREATE TABLE IF NOT EXISTS recipients(assignment INTEGER REFERENCES assignments(id),student INTEGER REFERENCES users(id),review INTEGER REFERENCES reviews(id),PRIMARY KEY(assignment,student));`)
+  db.exec('CREATE TABLE IF NOT EXISTS assignment_audio(review INTEGER REFERENCES reviews(id) ON DELETE CASCADE,question INTEGER,content BLOB,mime TEXT,PRIMARY KEY(review,question))')
   const query=(sql,...args)=>db.prepare(sql).all(...args)
   const run=(sql,...args)=>db.prepare(sql).run(...args)
   const inClass=(id,teacher,student)=>query('SELECT 1 FROM members m JOIN classes c ON c.id=m.class WHERE c.id=? AND c.teacher=? AND m.student=?',id,teacher,student).length
@@ -49,10 +50,22 @@ export function classService(db){
       if(!task)return fail(403,'Bài tập chưa được giao cho bạn.')
       if(task.review)return send(200)
       const content=String(data.content||'').trim()
-      if(!content||content.length>30000)return fail(400,'Nội dung cần từ 1 đến 30.000 ký tự.')
+      const clips=data.clips??[]
+      if(!Array.isArray(clips)||clips.length>40)return fail(400,'Danh sách bản ghi không hợp lệ.')
+      const files=[]
+      const positions=new Set()
+      for(const entry of clips){
+        if(!Number.isInteger(entry?.question)||entry.question<0||entry.question>=40||positions.has(entry.question)||typeof entry.key!=='string'||!entry.key.startsWith(task.lesson+'-'+entry.question+'-')&&entry.key!==task.lesson+'-'+entry.question)return fail(400,'Bản ghi không thuộc câu đã chọn.')
+        positions.add(entry.question)
+        const file=query('SELECT content,mime FROM recordings WHERE uid=? AND clip=?',user.id,entry.key)[0]
+        if(!file)return fail(400,'Chưa lưu được bản ghi. Hãy thử lại.')
+        files.push({...file,question:entry.question})
+      }
+      if((!content&&!files.length)||content.length>30000)return fail(400,'Nội dung cần từ 1 đến 30.000 ký tự.')
       db.exec('BEGIN')
       try{
         const review=run('INSERT INTO reviews(student,teacher,lesson,title,content,created) VALUES(?,?,?,?,?,?)',user.id,task.teacher,task.lesson,task.title,content,Date.now())
+        for(const file of files)run('INSERT INTO assignment_audio VALUES(?,?,?,?)',review.lastInsertRowid,file.question,file.content,file.mime)
         run('UPDATE recipients SET review=? WHERE assignment=? AND student=?',review.lastInsertRowid,task.id,user.id)
         db.exec('COMMIT')
       }catch(error){db.exec('ROLLBACK');throw error}

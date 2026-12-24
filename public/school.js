@@ -116,13 +116,13 @@ async function renderClassroom(){
     <label id="attach-label" hidden>Chọn bản ghi của lượt làm bài này<select name="clip" class="field-control"></select></label><label>Tiêu đề<input required maxlength="200" name="title" class="field-control"></label>
     <label>Đề bài và bài viết hoặc lời nói đã chép lại<textarea name="content" rows="9" required maxlength="30000" class="field-control"></textarea></label><button class="button-primary">Gửi cho giáo viên đã chọn</button></form>`}</div>`
     list.innerHTML=submit+`<div class="panel"><h2>${rows.filter(x=>!x.graded).length} bài chờ chấm · ${rows.length} bài đã gửi</h2>${rows.map(r=>`<details class="criterion-card"><summary>${esc(r.title)} · ${r.graded?'Band '+esc(r.band):'Chờ chấm'}</summary>
-    <p>${esc(teacher?r.studentName:r.teacherName)} · ${new Date(r.created).toLocaleString('vi-VN')}</p><p class="essay-text">${esc(r.content)}</p>${r.attached?`<button class="button-secondary" data-attachment="${r.id}">Nghe bản ghi</button>`:""}
+    <p>${esc(teacher?r.studentName:r.teacherName)} · ${new Date(r.created).toLocaleString('vi-VN')}</p><p class="essay-text">${esc(r.content)}</p>${(r.audioQuestions||[]).map(i=>`<button type="button" class="button-secondary" data-attachment="${r.id}" data-question="${i}">Nghe câu ${i+1}</button>`).join('')}${r.attached?`<button class="button-secondary" data-attachment="${r.id}">Nghe bản ghi</button>`:""}
     ${teacher?`<form class="school-form" data-grade="${r.id}">${markingFields(r)}<label>Band chung<input class="field-control" name="band" type="number" min="0" max="9" step="0.5" value="${esc(r.band)}" required></label><label>Nhận xét<textarea class="field-control" name="feedback" maxlength="16000" rows="5" required>${esc(r.feedback)}</textarea></label><button class="button-primary">Trả bài</button></form>`:`<p class="essay-text">${esc(r.feedback||'Đang đợi giáo viên phản hồi.')}
 ${r.criteria?esc(rubricLabels(r).map((label,i)=>label+' · '+JSON.parse(r.criteria)[i]).join(' · ')):''}
 ${esc(r.corrected||'')}</p>`}</details>`).join('')}</div>`
     list.querySelectorAll('[data-attachment]').forEach(button=>button.onclick=async()=>{
       try{
-        const blob=await schoolRequest('attachment',{id:button.dataset.attachment})
+        const blob=await schoolRequest('attachment',{id:button.dataset.attachment,question:button.dataset.question})
         if(!button.isConnected)return
         const audio=document.createElement('audio')
         audio.controls=true
@@ -159,6 +159,13 @@ ${esc(r.corrected||'')}</p>`}</details>`).join('')}</div>`
     }
   }catch(err){list.textContent=err.message}
 }
+function assignmentInput(w){
+  const lesson=tests.find(t=>t.id===w.lesson),history=getHistory().filter(r=>r.id===w.lesson)
+  if(lesson?.skill!=='Speaking')return `<label>Bài nộp<textarea name="content" required maxlength="30000">${esc(history[0]?.essay||'')}</textarea></label>`
+  const attempts=history.filter(r=>Object.keys(r.clipKeys||{}).length)
+  if(!attempts.length)return '<p>Hãy hoàn thành một lượt ghi âm Speaking rồi quay lại nộp bài.</p>'
+  return `<label>Lượt ghi âm<select name="speakingAttempt" required>${attempts.map(r=>`<option value="${r.at}">${new Date(r.at).toLocaleString('vi-VN')} · ${Object.keys(r.clipKeys).length} bản ghi</option>`).join('')}</select></label><label>Ghi chú<textarea name="content" maxlength="30000"></textarea></label>`
+}
 async function showClasses(host){
   const teacher=school.user.role==='teacher'
   const {classes}=await schoolRequest('classes')
@@ -169,11 +176,17 @@ async function showClasses(host){
     ${teacher&&c.members.length?`<form class="school-form" data-operation="assign"><input type="hidden" name="class" value="${c.id}"><label>Đề luyện<select name="lesson" class="field-control">${tests.filter(t=>!t.hidden).map(t=>`<option value="${esc(t.id)}">${esc(t.skill+' · '+t.title)}</option>`).join('')}</select></label><label>Giao cho<select class="field-control" name="student"><option value="0">Cả lớp</option>${studentOptions(c)}</select></label><label>Hạn nộp<input type="datetime-local" class="field-control" name="due" required></label><button class="button-primary">Giao bài</button></form>
     <details><summary>Đặt lại mật khẩu học viên</summary><form class="school-form" data-operation="reset-student"><input type="hidden" name="class" value="${c.id}"><label>Học viên<select name="student">${studentOptions(c)}</select></label><label>Mật khẩu mới<input type="password" autocomplete="new-password" name="password" required minlength="10" maxlength="200"></label><button>Đặt lại mật khẩu</button></form></details>`:''}
     <h3>Bài tập</h3>${c.work.map(w=>`<article class="criterion-card"><b>${esc(w.title)}</b><p>${teacher?esc(w.studentName)+' · ':''}${w.graded?'Đã trả':w.review?(w.created>w.due?'Nộp muộn':'Đã nộp'):'Chưa làm'} · Hạn ${new Date(w.due).toLocaleString('vi-VN')}</p>
-    ${teacher||w.review?'':`<a href="#test/${esc(w.lesson)}">Mở đề</a><form class="school-form" data-operation="submit-assignment"><input type="hidden" name="id" value="${w.id}"><label>Bài nộp<textarea name="content" required maxlength="30000">${esc(getHistory().find(r=>r.id===w.lesson)?.essay||'')}</textarea></label><button>Nộp cho giáo viên</button></form>`}</article>`).join('')||'<p>Chưa có bài tập.</p>'}</details>`).join('')
+    ${teacher||w.review?'':`<a href="#test/${esc(w.lesson)}">Mở đề</a><form class="school-form" data-operation="submit-assignment"><input type="hidden" name="id" value="${w.id}">${assignmentInput(w)}<button data-lesson="${esc(w.lesson)}">Nộp cho giáo viên</button></form>`}</article>`).join('')||'<p>Chưa có bài tập.</p>'}</details>`).join('')
   if(teacher)importPanel(host)
   host.onsubmit=async event=>{
     event.preventDefault()
     const form=event.target,data=Object.fromEntries(new FormData(form)),button=form.querySelector('button')
+    if(form.dataset.operation==='submit-assignment'&&tests.find(t=>t.id===button.dataset.lesson)?.skill==='Speaking'){
+      const attempt=getHistory().find(r=>r.id===button.dataset.lesson&&String(r.at)===data.speakingAttempt)
+      if(!attempt||!Object.keys(attempt.clipKeys||{}).length){toast('Hãy chọn lượt đã ghi âm.');return}
+      data.clips=Object.entries(attempt.clipKeys).map(([i,key])=>({question:Number(i),key}))
+      data.content=[data.content,...Object.values(attempt.transcripts||{})].filter(Boolean).join('\n')
+    }
     if(data.due){data.due=new Date(data.due).getTime();data.title=tests.find(t=>t.id===data.lesson)?.title}
     button.disabled=true
     try{if(form.dataset.operation==="import-material")await importForm(form);else await schoolRequest(form.dataset.operation,data);toast('Đã lưu');renderClassroom()}
