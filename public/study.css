@@ -49,3 +49,5 @@
   .plan-weeks { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
   .plan-weeks > button { flex: 0 0 132px; margin: 0; }
 }
+
+.model-chart{display:block;max-width:100%;height:auto;margin:1rem auto}

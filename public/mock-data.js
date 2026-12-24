@@ -59,30 +59,10 @@ function initializeMockTests(){
   for(const {title,questions} of youpassSpeaking){
     tests.push({id:'youpass-speaking-'+questions[0].url.split('/').pop(),skill:'Speaking',part:1,title,subtitle:'Speaking Part 1',level:'IELTS Academic',source:'YouPass',minutes:Math.max(3,questions.length),prompts:questions.map(q=>q.prompt),promptLinks:questions.map(q=>q.url)})
   }
-  tests.push({
-    id:'youpass-writing-fire-escape',skill:'Writing',part:1,task:1,minutes:20,level:'IELTS Academic',title:'Fire exit plan in a college accommodation',subtitle:'Map',source:'YouPass',chart:true,chartType:'map',chartImage:'./assets/youpass-fire-escape.avif',
-    prompt:'The diagram shows the fire escape plan for a student accommodation in the second floor of a college. Summarise the information by selecting and reporting the main features, and make comparisons where appropriate.',
-    instructions:'Viết ít nhất 150 từ.',modelSource:'https://youpass.vn/practice/writing-task-1/14076',
-    modelEssay:"The diagram illustrates the fire evacuation arrangements for a student residence on the second floor of a college.\n\nOverall, the plan features seven bedrooms arranged around one central corridor and two staircases on the left and at the top of the building. In case of a fire, residents are divided between two evacuation routes, one via each staircase, and each route leads to its own meeting point outside.\n\nRegarding the left side of the college accommodation, bedrooms 1 and 2 are adjacent to each other in the top-left corner and open onto the corridor, from where students are directed towards the staircase in the lower-left part of the building. In contrast, bedroom 3 occupies the lower-left section of the building, with its doorway located close to the same staircase, providing its occupants with relatively direct access to the exit. These stairs lead out to meeting point 1, which is situated just outside the accommodation.\n\nAs for the remaining part of the building, located along its right side are bedrooms 4 and 5. Their doors on the left-hand wall open onto the corridor, from where occupants make their way to the staircase at the top of the building. Similarly, students in bedrooms 6 and 7, which lie side by side along the bottom-right section, are expected to exit upwards into the central area, which also connects to the same staircase. Additionally, there is an arrow leading from the lift, situated in the upper-middle part of the corridor, to the top stairs, which suggests that anyone in it during an emergency is directed to leave the lift and evacuate via this exit. People who leave via this route then gather at the designated meeting point 2, lying just outside the top of the building."
-  })
-  tests.push({
-  "id": "youpass-writing-cinema-trends",
-  "skill": "Writing",
-  "part": 1,
-  "task": 1,
-  "minutes": 20,
-  "level": "IELTS Academic",
-  "title": "Going to the cinema",
-  "subtitle": "Line graph",
-  "source": "YouPass",
-  "chart": true,
-  "chartType": "line",
-  "chartImage": "./assets/youpass-cinema-trends.avif",
-  "instructions": "Viết ít nhất 150 từ.",
-  "modelSource": "https://youpass.vn/practice/writing-task-1/cinema-visits-age-group-1984-2003-3159",
-  "prompt": "The graph shows the percentage of people visiting the cinema once a month or more between 1984 and 2003 (4 age groups). Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
-  "modelEssay": "The line graph gives information about the proportion of people of different age groups going to the movies at least one time per month from 1984 to 2003.\n\nOverall, it is clear that the popularity of going to the cinema went up during the period shown among all four age brackets, with the 15-24 group doing so the most, while those above 35 years old had the least interest.\n\nLooking at younger individuals, in 1984, around 18% of those from 15 to 24 had the habit of visiting the cinema, far higher than the youngest group, 7-14, at 10%. An upward trend was recorded for the former group, with its figures rising to around 32% in 1992, before fluctuating and peaking at approximately 57% in 2003. A similar increasing tendency was seen in the 7-14 age bracket, as the numbers rose to 18% in 1992, continued climbing to reach 30% in 2003.\n\nRegarding the other groups, there were around 4% of 25-to-35-year-olds and 1% of people older than that going to the cinema at least once a month in 1984. The younger bracket's numbers increased significantly to a quarter (25%) in 2003, despite some fluctuations from 1996 to 2000, while those for the older group did so far less significantly, rising to only about 12% in 2003."
-})
+  for(const item of youpassTaskOne){
+    tests.push({...item,skill:'Writing',part:1,task:1,minutes:20,level:'IELTS Academic',source:'YouPass',
+      kind:'single',chart:true,subtitle:item.questionType,instructions:'Viết ít nhất 150 từ.'})
+  }
   const speakingMockParts = ['speaking-hometown','speaking-skill','speaking-part3'].map((source,index)=>{
     const part=structuredClone(tests.find(t=>t.id===source))
     part.sampleExt='wav'

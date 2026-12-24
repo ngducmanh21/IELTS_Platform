@@ -115,18 +115,19 @@ function renderLibrary(){
 function renderWritingModels(){
   const models=tests.filter(t=>t.skill==='Writing'&&(t.modelEssay?.trim()||['writing-table','writing-cities'].includes(t.id)))
   const fromYouPass=models.filter(t=>t.source==='YouPass').length
-  app.innerHTML=pageHeading('Tự học','Bài mẫu Writing',`${models.length} bài mẫu · ${fromYouPass} bài từ YouPass`,'<a class="button-primary" href="#practice/Writing">Luyện Writing</a>')+`<section class="section"><div class="container panel"><input type="search" class="field-control" placeholder="Tìm theo tên hoặc nội dung đề…" aria-label="Tìm bài mẫu"><div id="writing-model-results"></div><nav class="pagination-controls" aria-label="Phân trang bài mẫu"></nav></div></section>`
+  app.innerHTML=pageHeading('Tự học','Bài mẫu Writing',`${models.length} bài mẫu · ${fromYouPass} bài từ YouPass`,'<a class="button-primary" href="#practice/Writing">Luyện Writing</a>')+`<section class="section"><div class="container panel"><input type="search" class="field-control" placeholder="Tìm theo tên hoặc nội dung đề…" aria-label="Tìm bài mẫu"><label>Phần thi<select class="field-control" id="writing-model-task"><option value="">Tất cả</option><option value="1">Task 1</option><option value="2">Task 2</option></select></label><div id="writing-model-results"></div><nav class="pagination-controls" aria-label="Phân trang bài mẫu"></nav></div></section>`
   const input=app.querySelector('input'),results=app.querySelector('#writing-model-results'),nav=app.querySelector('nav')
+  const task=app.querySelector('#writing-model-task')
   const pageSize=20
   let page=0
   function show(){
     const query=input.value.trim().toLowerCase()
-    const filtered=models.filter(t=>[t.title,t.prompt,'Task '+t.task,t.source].join(' ').toLowerCase().includes(query))
-    results.innerHTML=filtered.slice(page*pageSize,(page+1)*pageSize).map(t=>`<details class="criterion-card"><summary>${esc(t.title)} · Task ${t.task}</summary><p>${esc(t.prompt)}</p><p class="essay-text">${esc(sampleEssayFor(t))}</p><a class="button-secondary" href="#test/${esc(t.id)}">Tự viết</a> ${t.source==='YouPass'&&t.modelSource?`<a href="${esc(t.modelSource)}" target="_blank" rel="noopener noreferrer">Bài gốc trên YouPass</a>`:''}</details>`).join('')||'<p>Không tìm thấy bài mẫu phù hợp.</p>'
+    const filtered=models.filter(t=>(!task.value||String(t.task)===task.value)&&[t.title,t.prompt,'Task '+t.task,t.source].join(' ').toLowerCase().includes(query))
+    results.innerHTML=filtered.slice(page*pageSize,(page+1)*pageSize).map(t=>`<details class="criterion-card"><summary>${esc(t.title)} · Task ${t.task}</summary><p>${esc(t.prompt)}</p>${t.chartImage?`<img class="model-chart" loading="lazy" alt="${esc(t.title)}" src="${esc(t.chartImage)}">`:''}<p class="essay-text">${esc(sampleEssayFor(t))}</p><a class="button-secondary" href="#test/${esc(t.id)}">Tự viết</a> ${t.source==='YouPass'&&t.modelSource?`<a href="${esc(t.modelSource)}" target="_blank" rel="noopener noreferrer">Bài gốc trên YouPass</a>`:''}</details>`).join('')||'<p>Không tìm thấy bài mẫu phù hợp.</p>'
     const pages=Math.ceil(filtered.length/pageSize)
     nav.innerHTML=pages>1?`<button data-step="-1" ${page===0?'disabled':''}>Trước</button><span>Trang ${page+1}/${pages}</span><button data-step="1" ${page+1===pages?'disabled':''}>Sau</button>`:''
   }
-  input.oninput=()=>{page=0;show()}
+  input.oninput=task.onchange=()=>{page=0;show()}
   nav.onclick=event=>{const button=event.target.closest('button[data-step]');if(button&&!button.disabled){page+=Number(button.dataset.step);show();input.scrollIntoView({block:'start'})}}
   show()
 }
